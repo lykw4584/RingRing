@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="留言電話">
+<meta name="theme-color" content="#f4eee2">
+<title>Video Guestbook · 影像留言電話</title>
+<style>
+:root{
+  --bg:#f4eee2; --ink:#4a3a28; --muted:#8a7658; --cream:#e8d9b5; --cream2:#d9c697;
+  --line:#c9b383; --ivory:#fbf6ea; --gold:#b38a4a; --red:#b8433a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{
+  background:radial-gradient(120% 80% at 50% 0%,#fffaf0 0%,var(--bg) 55%,#eadfc8 100%);
+  color:var(--ink);
+  font-family:"Songti TC","Noto Serif TC","Noto Serif CJK TC","PMingLiU",serif;
+  -webkit-user-select:none;user-select:none;touch-action:manipulation;
+}
+button{font-family:inherit;cursor:pointer}
+#app{height:100dvh;display:grid;grid-template-rows:auto 1fr;
+  padding:max(18px,env(safe-area-inset-top)) 24px max(18px,env(safe-area-inset-bottom))}
+header{text-align:center;padding-top:4px}
+.eyebrow{letter-spacing:.42em;font-size:13px;color:var(--gold);font-family:Georgia,"Times New Roman",serif}
+h1{margin:6px 0 4px;font-size:clamp(34px,5.2vw,54px);font-weight:700;letter-spacing:.18em}
+.sub{color:var(--muted);font-size:17px;letter-spacing:.12em;display:flex;gap:18px;justify-content:center}
+.sub span:empty{display:none}
+
+main{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:14px;min-height:0}
+.phone{position:relative;width:min(82vw,47dvh);aspect-ratio:680/630;flex:none}
+.phone>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+@media (orientation:landscape){
+  main{flex-direction:row;gap:4vw}
+  .phone{width:min(48vw,72dvh)}
+  .guide{width:min(40vw,500px)!important}
+}
+
+/* 話筒 */
+#handset{transform-box:fill-box;transform-origin:6% 92%;transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+body[data-state=idle] #handset{animation:ring 9s ease-in-out infinite}
+@keyframes ring{0%,9%,100%{transform:rotate(0)}1%{transform:rotate(-2.2deg)}2%{transform:rotate(2deg)}3%{transform:rotate(-2deg)}4%{transform:rotate(1.6deg)}5%{transform:rotate(-1.2deg)}6%{transform:rotate(.8deg)}7%{transform:rotate(0)}}
+body[data-state=greeting] #handset,body[data-state=countdown] #handset,body[data-state=recording] #handset,body[data-state=saving] #handset{transform:rotate(-15deg) translateY(-8px)}
+
+/* 轉盤 */
+.dial{position:absolute;left:50%;top:63.5%;width:52.9%;aspect-ratio:1;transform:translate(-50%,-50%)}
+#dialSvg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;overflow:visible}
+#wheel,#nums{transition:opacity .5s}
+.ghost{opacity:0}
+body[data-state=idle] .ghost{opacity:1}
+body:not([data-state=idle]):not([data-state=boot]) #wheel,
+body:not([data-state=idle]):not([data-state=boot]) #nums{opacity:0}
+#prog{opacity:0;transition:opacity .4s}
+body[data-state=recording] #prog{opacity:1}
+body.ending #prog{animation:blink .8s infinite}
+@keyframes blink{50%{opacity:.35}}
+
+.cam{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1;border-radius:50%;overflow:hidden;
+  transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#fffdf6,#efe3c6);
+  box-shadow:inset 0 2px 8px rgba(80,60,30,.25),0 0 0 3px #cdb88a;transition:width .7s cubic-bezier(.3,1.2,.5,1);pointer-events:none}
+body:not([data-state=idle]):not([data-state=boot]) .cam{width:91%}
+.cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.cam video.mirror{transform:scaleX(-1)}
+body[data-state=greeting] .cam video,body[data-state=countdown] .cam video,body[data-state=recording] .cam video{opacity:1}
+.cam-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .4s}
+.cam-label small{font-family:Georgia,serif;letter-spacing:.25em;font-size:clamp(8px,1.2vw,12px);color:var(--gold)}
+.cam-label strong{font-size:clamp(16px,2.6vw,26px);letter-spacing:.15em;margin:2px 0}
+.lbl-idle{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.lbl-thanks{opacity:0}
+.lbl-thanks strong{font-size:clamp(26px,4.6vw,46px)}
+body:not([data-state=idle]):not([data-state=boot]) .lbl-idle{opacity:0}
+body[data-state=saving] .lbl-thanks,body[data-state=thanks] .lbl-thanks{opacity:1}
+.cam-count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(80px,14vw,150px);
+  color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.45);font-family:Georgia,serif}
+.cam-rec{position:absolute;top:9%;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.45);color:#fff;
+  padding:4px 14px;border-radius:99px;font-size:16px;font-family:Georgia,serif;letter-spacing:.12em;opacity:0}
+body[data-state=recording] .cam-rec{opacity:1}
+.cam-rec i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff4a3d;margin-right:6px;animation:blink 1s infinite}
+
+/* 引導卡 */
+.guide{width:min(88vw,560px);background:rgba(255,252,244,.86);border:1px solid #dccba4;border-radius:22px;
+  padding:22px 28px;box-shadow:0 10px 30px rgba(120,90,40,.12);text-align:center;flex:none}
+.gb{display:none}
+body[data-state=boot] .gb.idle,
+body[data-state=idle] .gb.idle,body[data-state=greeting] .gb.greeting,body[data-state=countdown] .gb.countdown,
+body[data-state=recording] .gb.recording,body[data-state=saving] .gb.saving,body[data-state=thanks] .gb.thanks{display:block;animation:fadeUp .45s}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}}
+.guide h2{margin:0 0 12px;font-size:clamp(24px,3.4vw,32px);letter-spacing:.1em}
+.guide p{margin:6px 0;font-size:clamp(17px,2.4vw,21px);line-height:1.65;color:#5d4a33;white-space:pre-line}
+.steps{list-style:none;margin:0;padding:0;text-align:left;display:grid;gap:10px}
+.steps li{display:flex;align-items:center;gap:14px;font-size:clamp(17px,2.5vw,22px)}
+.steps b{flex:none;width:36px;height:36px;border-radius:50%;background:var(--gold);color:#fff;display:grid;place-items:center;
+  font-family:Georgia,serif;font-size:18px}
+.steps em{font-style:normal;font-weight:700;color:var(--red)}
+.rec-row{display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(20px,3vw,26px);font-family:Georgia,"Songti TC",serif}
+.rec-row .dot{width:14px;height:14px;border-radius:50%;background:#e23d2f;animation:blink 1s infinite}
+.meter{display:flex;gap:4px;justify-content:center;align-items:flex-end;height:28px;margin:10px 0 4px}
+.meter i{width:9px;border-radius:3px;background:#e3d6b6;height:30%}
+.meter i:nth-child(odd){height:55%}.meter i:nth-child(3n){height:80%}.meter i:nth-child(4n){height:100%}
+.meter i.on{background:#6c9a5b}
+.hang{margin-top:12px;width:100%;border:0;border-radius:99px;background:var(--red);color:#fff;font-size:clamp(22px,3.2vw,28px);
+  padding:18px 24px;display:flex;align-items:center;justify-content:center;gap:12px;letter-spacing:.12em;
+  box-shadow:0 8px 0 #8d2f28,0 12px 24px rgba(140,40,30,.3);transition:transform .1s,box-shadow .1s}
+.hang:active{transform:translateY(6px);box-shadow:0 2px 0 #8d2f28}
+.hang:disabled{opacity:.45}
+.hang svg{width:36px;height:36px}
+body.ending .hang{animation:pulse 1s infinite}
+.ghostbtn{margin-top:10px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:8px 22px;font-size:16px}
+.big-count{font-size:64px;font-family:Georgia,serif;color:var(--red);line-height:1}
+
+.toast{position:fixed;left:50%;bottom:8dvh;transform:translateX(-50%) translateY(20px);background:rgba(74,58,40,.92);color:#fff;
+  padding:14px 26px;border-radius:99px;font-size:19px;opacity:0;transition:.3s;pointer-events:none;z-index:50}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+/* 開機、密碼、後台 */
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(60,45,25,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:20px}
+.sheet[hidden]{display:none}
+.card{background:var(--ivory);border-radius:24px;padding:30px 32px;max-width:520px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.card h2{margin:8px 0 10px;font-size:30px;letter-spacing:.12em}
+.card p{font-size:17px;line-height:1.7;color:#5d4a33}
+.primary{border:0;background:var(--gold);color:#fff;font-size:22px;padding:16px 34px;border-radius:99px;letter-spacing:.12em;margin-top:8px;
+  box-shadow:0 6px 0 #8c6a36}
+.primary:active{transform:translateY(4px);box-shadow:0 2px 0 #8c6a36}
+.note{font-size:14px!important;color:var(--muted)!important}
+.pin-dots{display:flex;gap:14px;justify-content:center;margin:16px 0}
+.pin-dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--gold)}
+.pin-dots i.on{background:var(--gold)}
+.keys{display:grid;grid-template-columns:repeat(3,84px);gap:14px;justify-content:center}
+.keys button{height:84px;border-radius:50%;border:2px solid #dccba4;background:#fff;font-size:30px;font-family:Georgia,serif;color:var(--ink)}
+.keys button:active{background:var(--cream)}
+.shake{animation:shk .4s}
+@keyframes shk{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+
+#admin{align-items:stretch;padding:0}
+.panel{background:var(--ivory);width:min(760px,100%);margin:0 auto;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:max(20px,env(safe-area-inset-top)) 26px 60px;-webkit-user-select:text;user-select:text}
+.panel-head{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-20px;background:var(--ivory);padding:10px 0;z-index:2}
+.panel-head h2{margin:0;font-size:28px;letter-spacing:.1em}
+.panel section{background:#fff;border:1px solid #e6d9bb;border-radius:18px;padding:18px 20px;margin:14px 0}
+.panel h3{margin:0 0 12px;font-size:20px;color:var(--gold);letter-spacing:.08em}
+.panel label{display:block;margin:10px 0;font-size:16px;color:var(--muted)}
+.panel input:not([type=checkbox]),.panel textarea,.panel select{display:block;width:100%;margin-top:6px;font-size:19px;padding:10px 12px;
+  border:1px solid #d9c9a3;border-radius:12px;background:#fffdf7;font-family:inherit;color:var(--ink)}
+.panel label.chk{display:flex;align-items:center;gap:10px;color:var(--ink)}
+.panel label.chk input{width:22px;height:22px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.btn{border:1px solid #d3bf91;background:#fffaf0;color:var(--ink);border-radius:12px;padding:11px 16px;font-size:17px}
+.btn.warn{color:var(--red);border-color:#e3b3ad}
+.btn.solid{background:var(--gold);color:#fff;border-color:var(--gold)}
+#clipList{list-style:none;padding:0;margin:12px 0 0}
+#clipList li{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px dashed #e6d9bb;font-size:16px}
+#clipList li span{flex:1}
+#clipList li .btn{padding:8px 12px;font-size:15px}
+.sign{text-align:center;font-size:13px;color:var(--muted);margin-top:24px}
+#player{z-index:60}
+#player video{max-width:92vw;max-height:76dvh;border-radius:16px;background:#000}
+#player .card{max-width:none;width:auto;padding:16px}
+</style>
+</head>
+<body data-state="boot">
+<div id="app">
+  <header>
+    <div class="eyebrow">VIDEO GUESTBOOK</div>
+    <h1 id="tTitle">李想甘願</h1>
+    <div class="sub"><span id="tNames"></span><span id="tDate"></span></div>
+  </header>
+
+  <main>
+    <div class="phone">
+      <svg viewBox="-40 0 680 630" aria-hidden="true">
+        <defs>
+          <linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f1e5c6"/><stop offset=".55" stop-color="#e4d3a8"/><stop offset="1" stop-color="#cdb784"/>
+          </linearGradient>
+          <linearGradient id="gHand" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f3e8cb"/><stop offset="1" stop-color="#d4c08f"/>
+          </linearGradient>
+          <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#6b5124" flood-opacity=".25"/></filter>
+        </defs>
+        <ellipse cx="300" cy="618" rx="300" ry="14" fill="#6b5124" opacity=".12"/>
+        <path id="cord" fill="none" stroke="#cbb682" stroke-width="4" stroke-linecap="round"/>
+        <!-- 機身 -->
+        <g filter="url(#soft)">
+          <path d="M150,175 L450,175 C495,175 515,195 525,235 L585,560 C592,595 570,615 535,615 L65,615 C30,615 8,595 15,560 L75,235 C85,195 105,175 150,175 Z" fill="url(#gBody)" stroke="#bea877" stroke-width="3"/>
+        </g>
+        <path d="M40,520 L560,520 L566,555 C570,580 555,595 530,595 L70,595 C45,595 30,580 34,555 Z" fill="#cdb784" opacity=".35"/>
+        <rect x="112" y="148" width="78" height="40" rx="16" fill="#d8c597" stroke="#bea877" stroke-width="2"/>
+        <rect x="410" y="148" width="78" height="40" rx="16" fill="#d8c597" stroke="#bea877" stroke-width="2"/>
+        <rect x="262" y="196" width="34" height="14" rx="3" fill="#efe6cf" stroke="#bea877"/>
+        <rect x="304" y="196" width="34" height="14" rx="3" fill="#efe6cf" stroke="#bea877"/>
+        <!-- 話筒 -->
+        <g id="handset" filter="url(#soft)">
+          <path d="M55,140 C40,90 60,40 120,32 L480,32 C540,40 560,90 545,140 C540,158 520,162 500,158 L430,148 C412,145 405,132 410,118 L418,92 L182,92 L190,118 C195,132 188,145 170,148 L100,158 C80,162 60,158 55,140 Z" fill="url(#gHand)" stroke="#bea877" stroke-width="3"/>
+          <path d="M135,44 L465,44" stroke="#fff" stroke-opacity=".55" stroke-width="7" stroke-linecap="round"/>
+        </g>
+      </svg>
+
+      <div class="dial">
+        <svg id="dialSvg" viewBox="-100 -100 200 200">
+          <defs>
+            <mask id="wheelMask" maskUnits="userSpaceOnUse" x="-100" y="-100" width="200" height="200">
+              <circle r="92" fill="#fff"/><circle r="47" fill="#000"/>
+              <g id="maskHoles"></g>
+            </mask>
+          </defs>
+          <circle r="99" fill="#f6eed9" stroke="#bea877" stroke-width="2"/>
+          <g id="nums"></g>
+          <g id="wheel">
+            <circle r="92" fill="#e9dcb9" fill-opacity=".7" stroke="#a88f60" stroke-width="1.5" mask="url(#wheelMask)"/>
+            <g id="holeRims" fill="none" stroke="#a88f60" stroke-width="1.4"></g>
+          </g>
+          <g transform="rotate(60)"><path d="M76,-4 L99,-6 L99,6 L76,4 Z" fill="#b9b2a2" stroke="#8d8676" stroke-width="1"/></g>
+          <circle class="ghost" r="11" fill="#b38a4a" fill-opacity=".35" stroke="#b38a4a" stroke-width="2">
+            <animateMotion dur="2.6s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;.15;.75;1" calcMode="linear" path="M-35,-60.6 A70,70 0 0 1 49.5,49.5"/>
+          </circle>
+          <circle id="prog" r="96.5" fill="none" stroke="#b8433a" stroke-width="5" stroke-linecap="round" transform="rotate(-90)" stroke-dasharray="606.3" stroke-dashoffset="606.3"/>
+        </svg>
+        <div class="cam">
+          <video id="cam" class="mirror" playsinline muted autoplay></video>
+          <div class="cam-label lbl-idle"><small>TURN</small><strong>轉一下</strong><small>THE DIAL</small></div>
+          <div class="cam-label lbl-thanks"><strong>♥</strong><small>THANK YOU</small></div>
+          <div class="cam-count" id="camCount"></div>
+          <div class="cam-rec"><i></i>REC</div>
+        </div>
+      </div>
+    </div>
+
+    <section class="guide">
+      <div class="gb idle">
+        <h2>拿起話筒，留下祝福</h2>
+        <ol class="steps">
+          <li><b>1</b><span><em>拿起話筒</em>，放到耳邊</span></li>
+          <li><b>2</b><span><em>轉動轉盤</em>（點一下也可以）</span></li>
+          <li><b>3</b><span>聽到<em>「嗶」</em>一聲，看著鏡頭說話</span></li>
+          <li><b>4</b><span>說完按<em>「掛斷」</em>，話筒放回去</span></li>
+        </ol>
+      </div>
+      <div class="gb greeting">
+        <h2>🔊 請聽話筒</h2>
+        <p id="greetText"></p>
+        <button class="ghostbtn" data-act="cancel">取消</button>
+      </div>
+      <div class="gb countdown">
+        <h2>準備囉！</h2>
+        <p>聽到「嗶」一聲就開始錄影<br>看著鏡頭，對著話筒說話</p>
+        <button class="ghostbtn" data-act="cancel">取消</button>
+      </div>
+      <div class="gb recording">
+        <div class="rec-row"><span class="dot"></span>錄影中　<span id="recTime">0:00</span> / <span id="recMax">1:00</span></div>
+        <div class="meter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p id="recHint">慢慢說，說完再按「掛斷」</p>
+        <button class="hang" id="hangBtn">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.996.996 0 0 1 0-1.41C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg>
+          說完了・掛斷
+        </button>
+      </div>
+      <div class="gb saving"><h2>儲存中…</h2><p>請稍等一下下</p></div>
+      <div class="gb thanks">
+        <h2>謝謝你的祝福 ♥</h2>
+        <p id="thanksMsg"></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<audio id="greetAudio" playsinline></audio>
+<div class="toast" id="toast"></div>
+
+<!-- 開機 -->
+<div class="sheet" id="boot">
+  <div class="card">
+    <div class="eyebrow">VIDEO GUESTBOOK</div>
+    <h2>影像留言電話</h2>
+    <p>工作人員：插好話筒、接上電源後，<br>按下面的按鈕啟用鏡頭與麥克風。</p>
+    <button class="primary" id="bootBtn">啟用並開始</button>
+    <p class="note" id="bootMsg"></p>
+    <p class="note">後台：連點標題 5 下（預設密碼 0000）</p>
+  </div>
+</div>
+
+<!-- 密碼 -->
+<div class="sheet" id="pin" hidden>
+  <div class="card" id="pinCard">
+    <h2>後台密碼</h2>
+    <div class="pin-dots" id="pinDots"></div>
+    <div class="keys" id="keys"></div>
+  </div>
+</div>
+
+<!-- 後台 -->
+<div class="sheet" id="admin" hidden>
+  <div class="panel">
+    <div class="panel-head"><h2>後台設定</h2><button class="btn solid" data-act="closeAdmin">完成</button></div>
+
+    <section>
+      <h3>畫面文字</h3>
+      <label>標題<input id="fTitle"></label>
+      <label>新人名字<input id="fNames"></label>
+      <label>日期<input id="fDate" placeholder="例如 2027.03.20"></label>
+      <label>開場白（顯示在螢幕上）<textarea id="fGreet" rows="3"></textarea></label>
+    </section>
+
+    <section>
+      <h3>錄影</h3>
+      <label>每段上限
+        <select id="fMax"><option value="30">30 秒</option><option value="45">45 秒</option><option value="60">60 秒</option><option value="90">90 秒</option><option value="120">120 秒</option></select>
+      </label>
+      <label class="chk"><input type="checkbox" id="fMirror">預覽畫面左右鏡像（像照鏡子，存檔不受影響）</label>
+      <label>管理密碼（數字）<input id="fPin" inputmode="numeric"></label>
+    </section>
+
+    <section>
+      <h3>開場語音（從話筒播放）</h3>
+      <p class="note" id="gStatus"></p>
+      <div class="row">
+        <button class="btn" id="gRec">🎙 錄製</button>
+        <button class="btn" id="gUp">📁 上傳音檔</button>
+        <button class="btn" id="gPlay">▶ 試聽</button>
+        <button class="btn warn" id="gDel">刪除</button>
+      </div>
+      <input type="file" id="gFile" accept="audio/*" hidden>
+    </section>
+
+    <section>
+      <h3>設備測試</h3>
+      <p class="note">對話筒說話，綠色格子會跳動＝收得到聲音</p>
+      <div class="meter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="row"><button class="btn" id="tBeep">播放嗶聲（應從話筒聽到）</button></div>
+      <p class="note" id="envInfo"></p>
+    </section>
+
+    <section>
+      <h3>留言影片 <span id="clipCount"></span></h3>
+      <p class="note" id="storeInfo"></p>
+      <p class="note">建議婚禮中途和結束後各匯出一次。分享時選「儲存影片」存到相簿，或「儲存到檔案」。</p>
+      <div class="row" id="batchRow"></div>
+      <ul id="clipList"></ul>
+    </section>
+    <div class="sign">annjohn 與他的ai小夥伴協力製作</div>
+  </div>
+</div>
+
+<div class="sheet" id="player" hidden>
+  <div class="card"><video id="pv" controls playsinline></video><div class="row" style="justify-content:center"><button class="btn" data-act="closePlayer">關閉</button></div></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const mb=b=>(b/1048576).toFixed(1)+' MB';
+
+/* ---------- 設定 ---------- */
+const SKEY='vgb-settings';
+const DEF={title:'李想甘願',names:'',date:'',max:60,pin:'0000',mirror:true,
+  greet:'嗨！謝謝你來參加我們的婚禮 ♥\n聽到「嗶」一聲之後，看著鏡頭、對著話筒，\n說出想對我們說的話吧！'};
+let S={...DEF};
+try{S={...DEF,...JSON.parse(localStorage.getItem(SKEY)||'{}')}}catch(e){}
+function saveS(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}applyS()}
+function applyS(){
+  $('#tTitle').textContent=S.title||' ';
+  $('#tNames').textContent=S.names;$('#tDate').textContent=S.date;
+  $('#recMax').textContent=fmt(+S.max);
+  $('#cam').classList.toggle('mirror',!!S.mirror);
+  document.title=(S.title||'Video Guestbook')+' · 影像留言電話';
+}
+applyS();
+
+/* ---------- IndexedDB ---------- */
+const DB={
+  db:null,
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open('vgb',1);
+    r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('clips',{keyPath:'id',autoIncrement:true});d.createObjectStore('blobs');d.createObjectStore('kv')};
+    r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
+  req(store,mode,fn){return new Promise((res,rej)=>{const t=this.db.transaction(store,mode);const q=fn(t.objectStore(store));
+    t.oncomplete=()=>res(q?q.result:undefined);t.onerror=t.onabort=()=>rej(t.error)})},
+  saveClip(buf,type,dur){return new Promise((res,rej)=>{const t=this.db.transaction(['clips','blobs'],'readwrite');
+    const r=t.objectStore('clips').add({created:Date.now(),type,dur,size:buf.byteLength});
+    r.onsuccess=()=>t.objectStore('blobs').put({type,data:buf},r.result);
+    t.oncomplete=()=>res(r.result);t.onerror=t.onabort=()=>rej(t.error)})},
+  delClip(id){return new Promise((res,rej)=>{const t=this.db.transaction(['clips','blobs'],'readwrite');
+    t.objectStore('clips').delete(id);t.objectStore('blobs').delete(id);t.oncomplete=res;t.onerror=()=>rej(t.error)})},
+  clips(){return this.req('clips','readonly',s=>s.getAll())},
+  count(){return this.req('clips','readonly',s=>s.count())},
+  blob(id){return this.req('blobs','readonly',s=>s.get(id))},
+  get(k){return this.req('kv','readonly',s=>s.get(k))},
+  set(k,v){return this.req('kv','readwrite',s=>s.put(v,k))},
+  del(k){return this.req('kv','readwrite',s=>s.delete(k))}
+};
+const dbReady=DB.open().catch(e=>{$('#bootMsg').textContent='無法開啟本機儲存：'+e});
+
+/* ---------- 聲音 ---------- */
+let actx=null;
+function ac(){if(!actx){const C=window.AudioContext||window.webkitAudioContext;actx=new C()}if(actx.state==='suspended')actx.resume();return actx}
+function tone(f,dur,vol=.25,type='sine',when=0){try{const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;
+  const t=a.currentTime+when;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);
+  g.gain.setValueAtTime(vol,t+Math.max(.01,dur-.02));g.gain.linearRampToValueAtTime(0,t+dur);
+  o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.03)}catch(e){}}
+const tick=()=>tone(2300,.016,.14,'square');
+
+/* ---------- 鏡頭、麥克風 ---------- */
+let stream=null,analyser=null,lvBuf=null;
+async function ensureStream(){
+  if(stream&&stream.getTracks().every(t=>t.readyState==='live'))return stream;
+  stream=await navigator.mediaDevices.getUserMedia({
+    video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},
+    audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const v=$('#cam');v.srcObject=stream;try{await v.play()}catch(e){}
+  try{const a=ac(),src=a.createMediaStreamSource(stream);analyser=a.createAnalyser();analyser.fftSize=512;src.connect(analyser);lvBuf=new Uint8Array(512)}catch(e){}
+  return stream;
+}
+function level(){if(!analyser)return 0;analyser.getByteTimeDomainData(lvBuf);let m=0;for(const v of lvBuf){const d=Math.abs(v-128);if(d>m)m=d}return Math.min(1,m/70)}
+(function meterLoop(){const l=level();document.querySelectorAll('.meter').forEach(m=>{if(!m.offsetParent)return;const n=Math.round(l*m.children.length);
+  [...m.children].forEach((b,i)=>b.classList.toggle('on',i<n))});requestAnimationFrame(meterLoop)})();
+function pickMime(kind){const L=kind==='audio'?['audio/mp4','audio/webm;codecs=opus','audio/webm']
+  :['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  for(const m of L){try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m}catch(e){}}return ''}
+
+let wakeLock=null;
+async function keepAwake(){try{if('wakeLock' in navigator)wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake()});
+
+/* ---------- 轉盤繪製 ---------- */
+(function buildDial(){
+  const ns='http://www.w3.org/2000/svg';
+  const nums=$('#nums'),mh=$('#maskHoles'),rims=$('#holeRims');
+  const digits=['1','2','3','4','5','6','7','8','9','0'];
+  digits.forEach((d,i)=>{
+    const a=(30-30*i)*Math.PI/180,x=70*Math.cos(a),y=70*Math.sin(a);
+    const c=document.createElementNS(ns,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',14.5);c.setAttribute('fill','#fffaf0');c.setAttribute('stroke','#d8c697');nums.appendChild(c);
+    const t=document.createElementNS(ns,'text');t.setAttribute('x',x);t.setAttribute('y',y+6);t.setAttribute('text-anchor','middle');
+    t.setAttribute('font-size','17');t.setAttribute('font-family','Georgia,serif');t.setAttribute('fill','#4a3a28');t.textContent=d;nums.appendChild(t);
+    const m=document.createElementNS(ns,'circle');m.setAttribute('cx',x);m.setAttribute('cy',y);m.setAttribute('r',15);m.setAttribute('fill','#000');mh.appendChild(m);
+    const r=document.createElementNS(ns,'circle');r.setAttribute('cx',x);r.setAttribute('cy',y);r.setAttribute('r',15);rims.appendChild(r);
+  });
+})();
+/* 電話線 */
+(function buildCord(){
+  const P=[[62,150],[-20,250],[-30,500],[60,600]],pts=[];
+  const B=(t,i)=>Math.pow(1-t,3)*P[0][i]+3*Math.pow(1-t,2)*t*P[1][i]+3*(1-t)*t*t*P[2][i]+t*t*t*P[3][i];
+  for(let k=0;k<=520;k++){const t=k/520,x=B(t,0),y=B(t,1),t2=Math.min(1,t+.002),dx=B(t2,0)-x,dy=B(t2,1)-y,L=Math.hypot(dx,dy)||1;
+    const tx=dx/L,ty=dy/L,nx=-ty,ny=tx,th=t*Math.PI*2*30;pts.push([x+nx*Math.sin(th)*9+tx*Math.cos(th)*5,y+ny*Math.sin(th)*9+ty*Math.cos(th)*5])}
+  $('#cord').setAttribute('d','M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L'));
+})();
+
+/* ---------- 轉盤操作 ---------- */
+const wheel=$('#wheel'),dsvg=$('#dialSvg');
+let rot=0,drag=null,spinning=false;
+const setRot=r=>{rot=r;wheel.setAttribute('transform','rotate('+r.toFixed(2)+')')};
+function ang(e){const b=dsvg.getBoundingClientRect();return Math.atan2(e.clientY-(b.top+b.height/2),e.clientX-(b.left+b.width/2))*180/Math.PI}
+function anim(ms,step){return new Promise(res=>{const t0=performance.now();const f=n=>{const p=Math.min(1,(n-t0)/ms);step(p);p<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
+async function spinBack(){spinning=true;const from=rot;let last=Math.floor(from/30);
+  await anim(Math.max(260,from*3.3),p=>{const v=from*(1-p);const s=Math.floor(v/30);if(s<last){tick();last=s}setRot(v)});setRot(0);spinning=false}
+async function autoSpin(){spinning=true;await anim(380,p=>setRot(160*(1-Math.pow(1-p,3))));return spinBack()}
+dsvg.addEventListener('pointerdown',e=>{if(state!=='idle'||spinning)return;ac();drag={last:ang(e),moved:0};try{dsvg.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+dsvg.addEventListener('pointermove',e=>{if(!drag)return;const a=ang(e);let d=a-drag.last;if(d>180)d-=360;if(d<-180)d+=360;drag.last=a;drag.moved+=Math.abs(d);
+  const nr=Math.max(0,Math.min(300,rot+d));if(Math.floor(nr/30)>Math.floor(rot/30))tone(1500,.01,.05,'square');setRot(nr)});
+function dialUp(){if(!drag)return;const moved=drag.moved;drag=null;
+  if(rot>=35)spinBack().then(startCall);
+  else if(moved<12)autoSpin().then(startCall);
+  else{spinBack();toast('再多轉一點點～或直接點一下轉盤')}}
+dsvg.addEventListener('pointerup',dialUp);dsvg.addEventListener('pointercancel',dialUp);
+
+let toastT=0;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400)}
+
+/* ---------- 流程 ---------- */
+let state='boot',token=0,pendingRes=null;
+function setState(s){state=s;document.body.dataset.state=s}
+function waitCancellable(p){return new Promise(res=>{pendingRes=res;p.then(res)})}
+
+async function startCall(){
+  if(state!=='idle')return;
+  const my=++token;
+  setState('greeting');
+  $('#greetText').textContent=S.greet;
+  try{await ensureStream()}catch(e){toast('鏡頭或麥克風無法啟用');setState('idle');return}
+  const g=await DB.get('greeting').catch(()=>null);
+  if(g&&g.data){
+    const a=$('#greetAudio');a.src=URL.createObjectURL(new Blob([g.data],{type:g.type}));
+    await waitCancellable(new Promise(res=>{a.onended=res;a.onerror=res;a.play().catch(res);setTimeout(res,90000)}));
+    a.pause();URL.revokeObjectURL(a.src);
+  }else{
+    await waitCancellable(wait(Math.min(8000,2500+S.greet.length*80)));
+  }
+  if(my!==token)return;
+  setState('countdown');
+  for(let n=3;n>=1;n--){$('#camCount').textContent=n;tone(660,.12,.18);await waitCancellable(wait(1000));if(my!==token)return}
+  $('#camCount').textContent='';
+  tone(1000,.6,.3);await wait(700);
+  if(my!==token)return;
+  startRecording();
+}
+function cancelCall(){token++;$('#greetAudio').pause();$('#camCount').textContent='';if(pendingRes)pendingRes();setState('idle')}
+
+let rec=null,chunks=[],recStart=0,recTimer=0,recDur=0,recMime='';
+function startRecording(){
+  chunks=[];recMime=pickMime('video');
+  const opt={videoBitsPerSecond:2500000,audioBitsPerSecond:128000};if(recMime)opt.mimeType=recMime;
+  try{rec=new MediaRecorder(stream,opt)}catch(e){try{rec=new MediaRecorder(stream)}catch(e2){toast('這台裝置不支援錄影');setState('idle');return}}
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onstop=finishRecording;
+  rec.start(1000);recStart=performance.now();
+  setState('recording');
+  const hb=$('#hangBtn');hb.disabled=true;setTimeout(()=>hb.disabled=false,2500);
+  recTimer=setInterval(updateRec,200);updateRec();
+}
+function updateRec(){
+  const el=(performance.now()-recStart)/1000,max=+S.max,C=606.3;
+  $('#recTime').textContent=fmt(el);
+  $('#prog').setAttribute('stroke-dashoffset',(C*(1-Math.min(1,el/max))).toFixed(1));
+  const left=Math.ceil(max-el);
+  if(left<=10){document.body.classList.add('ending');$('#recHint').textContent='還剩 '+Math.max(0,left)+' 秒，準備說再見囉'}
+  else $('#recHint').textContent='慢慢說，說完再按「掛斷」';
+  if(el>=max)hangUp();
+}
+function hangUp(){
+  if(state!=='recording')return;
+  clearInterval(recTimer);document.body.classList.remove('ending');
+  recDur=(performance.now()-recStart)/1000;
+  setState('saving');
+  try{rec.stop()}catch(e){finishRecording()}
+}
+async function finishRecording(){
+  const type=(rec&&rec.mimeType)||recMime||'video/mp4';
+  const blob=new Blob(chunks,{type});chunks=[];
+  tone(425,.32,.18);tone(425,.32,.18,'sine',.55);
+  let msg='';
+  try{
+    if(blob.size<1000)throw new Error('empty');
+    await DB.saveClip(await blob.arrayBuffer(),type,recDur);
+    const n=await DB.count();
+    msg='請把話筒掛回去 ☎\n你是第 '+n+' 位留言的親友';
+  }catch(e){console.error(e);msg='這段好像沒有錄到 😢\n請再轉一次轉盤重錄'}
+  $('#thanksMsg').textContent=msg;
+  $('#prog').setAttribute('stroke-dashoffset','606.3');
+  setState('thanks');
+  setTimeout(()=>{if(state==='thanks')setState('idle')},6000);
+}
+$('#hangBtn').addEventListener('click',hangUp);
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;
+  ({cancel:cancelCall,closeAdmin:closeAdmin,closePlayer:()=>{$('#pv').pause();$('#player').hidden=true}})[a.dataset.act]?.()});
+
+/* ---------- 開機 ---------- */
+if(!window.isSecureContext)$('#bootMsg').textContent='⚠️ 目前不是 HTTPS 網址，iPad 會拒絕開鏡頭。請放到 GitHub Pages 等 https 網址。';
+$('#bootBtn').addEventListener('click',async()=>{
+  ac();tone(1000,.08,.05);
+  await dbReady;
+  try{await ensureStream()}catch(e){$('#bootMsg').textContent='無法啟用鏡頭／麥克風：'+(e.name||e)+'。請到 設定 › Safari › 相機、麥克風 允許。';return}
+  keepAwake();
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  $('#boot').hidden=true;setState('idle');
+});
+
+/* ---------- 後台 ---------- */
+let taps=[];
+$('#tTitle').addEventListener('click',()=>{const n=Date.now();taps=taps.filter(t=>n-t<2500);taps.push(n);
+  if(taps.length>=5){taps=[];if(state==='idle'||state==='boot')openPin()}});
+let pinIn='';
+function drawPin(){$('#pinDots').innerHTML=[...Array(String(S.pin).length)].map((_,i)=>'<i class="'+(i<pinIn.length?'on':'')+'"></i>').join('')}
+function openPin(){pinIn='';drawPin();$('#pin').hidden=false}
+$('#keys').innerHTML=['1','2','3','4','5','6','7','8','9','✕','0','⌫'].map(k=>'<button data-k="'+k+'">'+k+'</button>').join('');
+$('#keys').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;
+  if(k==='✕'){$('#pin').hidden=true;return}
+  if(k==='⌫'){pinIn=pinIn.slice(0,-1);drawPin();return}
+  pinIn+=k;drawPin();
+  if(pinIn.length>=String(S.pin).length){
+    if(pinIn===String(S.pin)){$('#pin').hidden=true;openAdmin()}
+    else{const c=$('#pinCard');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');pinIn='';setTimeout(drawPin,300)}
+  }});
+
+const F={fTitle:'title',fNames:'names',fDate:'date',fGreet:'greet',fMax:'max',fPin:'pin'};
+async function openAdmin(){
+  await dbReady;
+  for(const id in F)$('#'+id).value=S[F[id]];
+  $('#fMirror').checked=!!S.mirror;
+  $('#admin').hidden=false;
+  refreshGreet();refreshClips();
+  const env=[];env.push(window.isSecureContext?'HTTPS ✓':'⚠️ 非 HTTPS');env.push('錄影格式：'+(pickMime('video')||'系統預設'));
+  try{if(navigator.storage&&navigator.storage.persisted)env.push(await navigator.storage.persisted()?'儲存空間已鎖定 ✓':'儲存空間未鎖定（建議加入主畫面使用）')}catch(e){}
+  $('#envInfo').textContent=env.join('　·　');
+  ensureStream().catch(()=>{});
+}
+function closeAdmin(){if(gRec)gRec.stop();$('#greetAudio').pause();$('#admin').hidden=true}
+for(const id in F)$('#'+id).addEventListener('input',e=>{let v=e.target.value;if(id==='fPin'){v=v.replace(/\D/g,'')||'0000'}S[F[id]]=v;saveS()});
+$('#fMirror').addEventListener('change',e=>{S.mirror=e.target.checked;saveS()});
+
+async function refreshGreet(){const g=await DB.get('greeting').catch(()=>null);
+  $('#gStatus').textContent=g?'已設定開場語音 ✓（'+mb(g.data.byteLength)+'）。賓客轉盤後會先從話筒聽到這段。'
+    :'尚未設定：賓客轉盤後只會在螢幕顯示開場白文字，幾秒後直接「嗶」開始錄影。'}
+let gRec=null;
+$('#gRec').addEventListener('click',async()=>{
+  if(gRec){gRec.stop();return}
+  try{await ensureStream()}catch(e){toast('麥克風無法啟用');return}
+  const m=pickMime('audio'),ch=[];
+  const r=new MediaRecorder(new MediaStream(stream.getAudioTracks()),m?{mimeType:m}:undefined);
+  r.ondataavailable=e=>e.data.size&&ch.push(e.data);
+  r.onstop=async()=>{gRec=null;$('#gRec').textContent='🎙 錄製';const b=new Blob(ch,{type:r.mimeType||m||'audio/mp4'});
+    if(b.size>500){await DB.set('greeting',{type:b.type,data:await b.arrayBuffer()});toast('開場語音已儲存')}refreshGreet()};
+  r.start();gRec=r;$('#gRec').textContent='⏹ 停止錄音';toast('開始錄音，對著話筒說開場白');
+});
+$('#gUp').addEventListener('click',()=>$('#gFile').click());
+$('#gFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
+  await DB.set('greeting',{type:f.type||'audio/mpeg',data:await f.arrayBuffer()});e.target.value='';toast('開場語音已儲存');refreshGreet()});
+$('#gPlay').addEventListener('click',async()=>{const g=await DB.get('greeting');if(!g){toast('還沒有開場語音');return}
+  const a=$('#greetAudio');a.src=URL.createObjectURL(new Blob([g.data],{type:g.type}));a.play().catch(()=>{})});
+$('#gDel').addEventListener('click',async()=>{if(!confirm('刪除開場語音？'))return;await DB.del('greeting');refreshGreet()});
+$('#tBeep').addEventListener('click',()=>tone(1000,.6,.3));
+
+function clipName(c){const d=new Date(c.created),p=n=>String(n).padStart(2,'0');
+  return 'guestbook_'+String(c.id).padStart(3,'0')+'_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+(c.type.includes('mp4')?'.mp4':'.webm')}
+async function clipFile(c){const b=await DB.blob(c.id);return new File([b.data],clipName(c),{type:b.type})}
+async function shareFiles(files){
+  try{
+    if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files});return}
+  }catch(e){if(e.name==='AbortError')return;toast('分享失敗，改用較少段數再試')}
+  files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()});
+}
+let clipCache=[];
+async function refreshClips(){
+  clipCache=(await DB.clips()).sort((a,b)=>a.id-b.id);
+  const total=clipCache.reduce((s,c)=>s+c.size,0);
+  $('#clipCount').textContent='（'+clipCache.length+' 段）';
+  let info='共 '+mb(total);
+  try{const est=await navigator.storage.estimate();info+='　·　可用約 '+mb(est.quota-est.usage)}catch(e){}
+  $('#storeInfo').textContent=info;
+  const B=6,rows=[];
+  for(let i=0;i<clipCache.length;i+=B)rows.push('<button class="btn solid" data-batch="'+i+'">匯出 #'+(i+1)+'–'+Math.min(i+B,clipCache.length)+'</button>');
+  $('#batchRow').innerHTML=rows.join('')||'<span class="note">還沒有留言</span>';
+  $('#clipList').innerHTML=clipCache.slice().reverse().map(c=>{const d=new Date(c.created);
+    return '<li><span>#'+c.id+'　'+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'　'+fmt(c.dur)+'　'+mb(c.size)+'</span>'+
+      '<button class="btn" data-play="'+c.id+'">▶</button><button class="btn" data-share="'+c.id+'">匯出</button><button class="btn warn" data-del="'+c.id+'">刪</button></li>'}).join('');
+}
+$('#batchRow').addEventListener('click',async e=>{const i=e.target.dataset.batch;if(i==null)return;
+  e.target.disabled=true;const files=[];for(const c of clipCache.slice(+i,+i+6))files.push(await clipFile(c));e.target.disabled=false;shareFiles(files)});
+$('#clipList').addEventListener('click',async e=>{const t=e.target,ds=t.dataset;
+  const c=clipCache.find(x=>x.id==(ds.play||ds.share||ds.del));if(!c)return;
+  if(ds.play){const f=await clipFile(c);const v=$('#pv');v.src=URL.createObjectURL(f);$('#player').hidden=false;v.play().catch(()=>{})}
+  if(ds.share)shareFiles([await clipFile(c)]);
+  if(ds.del&&confirm('刪除第 '+c.id+' 段留言？刪了就救不回來。')){await DB.delClip(c.id);refreshClips()}});
+</script>
+</body>
+</html>
