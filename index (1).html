@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SIDE C">
+<meta name="theme-color" content="#7a2428">
+<title>A Wedding Mixtape · SIDE C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Courier+Prime:wght@400;700&family=Zilla+Slab:wght@700&family=LXGW+WenKai+TC&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#7a2428; --red2:#8e2b30; --navy:#1f2a4a; --brown:#2b2321; --brown2:#3a2f2b;
+  --paper:#ece6d8; --label:#f4efe2; --gold:#c8b48a; --gold2:#c9a96b; --ink:#2b2321; --muted:#857760;
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --mono:"Courier Prime","Courier New",monospace;
+  --hand:"LXGW WenKai TC","Kaiti TC","STKaiti","BiauKai",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden}
+body{
+  font-family:var(--serif);color:var(--ink);
+  background:
+    radial-gradient(120% 90% at 50% 40%,transparent 40%,rgba(0,0,0,.35) 100%),
+    repeating-linear-gradient(135deg,rgba(0,0,0,.07) 0 2px,transparent 2px 7px),
+    var(--red);
+  -webkit-user-select:none;user-select:none;touch-action:manipulation;
+}
+button{font-family:inherit;cursor:pointer}
+#app{height:100dvh;display:grid;grid-template-rows:1fr auto;
+  padding:max(14px,env(safe-area-inset-top)) 18px max(12px,env(safe-area-inset-bottom))}
+main{display:flex;align-items:center;justify-content:center;min-height:0}
+
+/* ---------- 紙卡 ---------- */
+.card{
+  position:relative;width:min(92vw,680px);padding:clamp(22px,3.4vh,38px) clamp(20px,4vw,44px);
+  background-color:var(--paper);
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .42  0 0 0 0 .35  0 0 0 0 .25  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.012 .05' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .44  0 0 0 0 .32  0 0 0 -1.6 .9'/></filter><rect width='100%' height='100%' filter='url(%23f)' opacity='.18'/></svg>");
+  border-radius:4px;box-shadow:0 30px 60px rgba(30,5,5,.45);
+}
+.card::before{content:"";position:absolute;inset:14px;border:1.5px solid var(--gold);pointer-events:none;border-radius:2px;opacity:.8}
+.cols{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,1.8vh,18px)}
+.col{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,1.8vh,18px);width:100%}
+.eyebrow{font-family:var(--mono);letter-spacing:.42em;color:#6b6152;font-size:clamp(13px,1.9vw,17px);text-align:center;padding-left:.42em}
+.date{font-family:var(--mono);font-weight:700;color:var(--red2);letter-spacing:.38em;font-size:clamp(15px,2.2vw,20px);margin-top:6px;text-align:center;padding-left:.38em}
+.names{font-weight:900;font-size:clamp(26px,4.4vw,40px);letter-spacing:.32em;padding-left:.32em;white-space:nowrap}
+.names i{font-style:normal;font-weight:300;color:var(--red2);margin:0 .1em}
+
+/* ---------- 卡帶 ---------- */
+.cassette{position:relative;width:100%;aspect-ratio:640/430;filter:drop-shadow(0 16px 18px rgba(40,20,10,.35))}
+.cassette>svg{position:absolute;inset:0;width:100%;height:100%}
+.face{position:absolute;left:9.375%;top:17.67%;width:81.25%;height:60.47%;overflow:hidden;border-radius:0 0 14px 14px;container-type:inline-size}
+.f-idle,.f-greet{position:absolute;inset:0;transition:opacity .45s}
+.f-idle{background:
+  linear-gradient(transparent calc(30% - 1px),#ddd2bb calc(30% - 1px),#ddd2bb 30%,transparent 30%),
+  linear-gradient(transparent calc(52% - 1px),#ddd2bb calc(52% - 1px),#ddd2bb 52%,transparent 52%);
+  background-repeat:no-repeat;background-size:84% 100%;background-position:6% 0}
+.hand{position:absolute;font-family:var(--hand);color:#22305a;font-size:8.4cqw;line-height:1;white-space:nowrap;letter-spacing:.06em}
+.hand.l1{left:8%;top:8%;transform:rotate(-1.5deg)}
+.hand.l2{left:24%;top:31%;transform:rotate(.8deg)}
+.xi{position:absolute;right:5%;top:6%;width:11cqw;height:11cqw;border:.7cqw solid #a33a3c;border-radius:1.6cqw;color:#a33a3c;
+  display:grid;place-items:center;font-weight:900;font-size:6.6cqw;transform:rotate(4deg);opacity:.9}
+.side{position:absolute;right:5%;bottom:5%;font-family:"Zilla Slab",Georgia,serif;font-weight:700;color:#2a3558;font-size:13cqw;line-height:1}
+.f-greet{opacity:0;display:flex;flex-direction:column;align-items:center;padding:7% 8% 0;text-align:center;background:var(--label)}
+.f-greet small{font-family:var(--mono);color:var(--red2);letter-spacing:.3em;font-size:3.2cqw;font-weight:700}
+.f-greet p{margin:3% 0 0;font-family:var(--hand);color:#22305a;font-size:4.8cqw;line-height:1.55;white-space:pre-line}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%;opacity:0;transition:opacity .5s;background:#111}
+#cam.mirror{transform:scaleX(-1)}
+.badge{position:absolute;left:3.5%;top:6%;background:rgba(0,0,0,.55);color:#fff;font-family:var(--mono);font-weight:700;
+  font-size:3.6cqw;padding:.8cqw 2.4cqw;border-radius:99px;letter-spacing:.12em;opacity:0;transition:opacity .3s}
+.badge b{display:inline-block;width:2.4cqw;height:2.4cqw;border-radius:50%;background:#ff4234;margin-right:1.4cqw;vertical-align:-.1cqw;animation:blink 1s infinite}
+.count{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-family:var(--mono);font-weight:700;font-size:30cqw;
+  text-shadow:0 .6cqw 3cqw rgba(0,0,0,.5);pointer-events:none}
+.win{position:absolute;left:50%;bottom:6%;width:62%;transform:translateX(-50%);transition:width .6s,bottom .6s,opacity .6s}
+.hub{transform-box:fill-box;transform-origin:center}
+.spin .hub{animation:spin 1.4s linear infinite}
+.slow .hub{animation-duration:2.6s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes blink{50%{opacity:.3}}
+
+body[data-state=greeting] .f-idle{opacity:0}
+body[data-state=greeting] .f-greet{opacity:1}
+body[data-state=countdown] #cam,body[data-state=recording] #cam,body[data-state=saving] #cam{opacity:1}
+body[data-state=countdown] .f-idle,body[data-state=recording] .f-idle,body[data-state=saving] .f-idle{opacity:0}
+body[data-state=recording] .badge{opacity:1}
+body[data-state=countdown] .win,body[data-state=recording] .win,body[data-state=saving] .win{width:40%;bottom:3.5%;opacity:.88}
+.cassette{transition:transform .7s cubic-bezier(.5,-0.3,.4,1),opacity .6s}
+body[data-state=thanks] .cassette{transform:translateY(-14%) scale(.96);opacity:.25}
+
+/* ---------- 按鍵 ---------- */
+.keys{display:flex;gap:clamp(14px,3vw,26px);width:100%;justify-content:center}
+.key{position:relative;flex:1;max-width:250px;border:2.5px solid var(--brown);background:var(--label);color:var(--ink);
+  padding:clamp(12px,1.8vh,18px) 10px clamp(10px,1.5vh,14px);border-radius:3px;box-shadow:8px 8px 0 var(--navy);
+  transition:transform .08s,box-shadow .08s,opacity .3s;display:flex;flex-direction:column;align-items:center;gap:4px}
+.key .t{font-family:var(--mono);font-weight:700;font-size:clamp(24px,3.6vw,32px);letter-spacing:.3em;padding-left:.3em;display:flex;align-items:center;gap:.4em}
+.key .s{font-size:clamp(14px,2vw,17px);letter-spacing:.3em;color:var(--muted);padding-left:.3em}
+.key .dot{width:.72em;height:.72em;border-radius:50%;background:#b8322f}
+.key .sq{width:.62em;height:.62em;background:var(--brown)}
+.key:active,.key.latched{transform:translate(7px,7px);box-shadow:1px 1px 0 var(--navy)}
+.key.latched{background:#e6dcc6}
+.key:disabled{opacity:.38}
+.key.lit{animation:lit 1.6s ease-in-out infinite}
+@keyframes lit{50%{box-shadow:8px 8px 0 var(--navy),0 0 0 7px rgba(184,50,47,.22)}}
+.hint{font-size:clamp(19px,2.8vw,25px);letter-spacing:.35em;padding-left:.35em;color:var(--red2);font-weight:700;text-align:center;min-height:1.4em}
+body.ending .hint{animation:blink .9s infinite}
+
+.tracks{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;border-top:1px dashed #c9bb98;padding-top:12px;font-size:clamp(14px,1.9vw,17px)}
+.tracks div{display:flex;gap:10px;align-items:baseline;color:#9a8d74;transition:color .3s}
+.tracks b{font-family:var(--mono);color:#b5a888;font-weight:700}
+.tracks div.on{color:var(--ink);font-weight:700}
+.tracks div.on b{color:var(--red2)}
+.tracks div.on b::before{content:"▶ "}
+
+/* ---------- 車票 ---------- */
+.ticket-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:none;opacity:0;transition:opacity .4s}
+body[data-state=thanks] .ticket-wrap{opacity:1}
+.ticket{position:relative;width:88%;max-width:560px;padding:22px 26px 20px;border-radius:12px;color:var(--brown);
+  background:repeating-linear-gradient(135deg,#ecd9bd 0 7px,#e4ceae 7px 8px);box-shadow:0 18px 40px rgba(40,20,10,.35);
+  transform:translateY(60px) rotate(-2deg);opacity:0;transition:transform .7s cubic-bezier(.2,1.4,.4,1) .35s,opacity .4s .35s}
+body[data-state=thanks] .ticket{transform:none;opacity:1}
+.ticket::before,.ticket::after{content:"";position:absolute;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;background:var(--paper)}
+.ticket::before{left:-13px}.ticket::after{right:-13px}
+.tk-top{display:flex;justify-content:space-between;font-size:clamp(15px,2.1vw,19px);letter-spacing:.28em;padding-bottom:10px;border-bottom:1.5px solid #bda783}
+.tk-top span:last-child{color:var(--red2)}
+.tk-route{display:flex;align-items:center;gap:14px;margin:14px 0 6px}
+.tk-route .st{font-weight:900;font-size:clamp(36px,6vw,54px);letter-spacing:.08em;line-height:1}
+.tk-route .st small{display:block;font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.32em;color:#6b5a43;margin-top:4px}
+.tk-route .arr{flex:1;height:0;border-top:2.5px dashed #8b5a4a;position:relative}
+.tk-route .arr::after{content:"";position:absolute;right:-4px;top:-9px;border-left:14px solid var(--red2);border-top:8px solid transparent;border-bottom:8px solid transparent}
+.tk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;margin-top:10px}
+.tk-grid label{display:block;font-size:13px;letter-spacing:.3em;color:#7d6a51}
+.tk-grid div{font-family:var(--mono);font-weight:700;font-size:clamp(20px,3vw,26px);letter-spacing:.12em}
+.tk-grid div.zh{font-family:var(--serif);font-weight:700;letter-spacing:.12em}
+.stamp{position:absolute;right:-18px;bottom:-26px;width:clamp(120px,18vw,150px);transform:rotate(-14deg);opacity:0;
+  transition:opacity .2s 1.2s,transform .35s cubic-bezier(.3,1.8,.5,1) 1.2s}
+body[data-state=thanks] .stamp{opacity:.92;transform:rotate(-14deg) scale(1)}
+body:not([data-state=thanks]) .stamp{transform:rotate(-14deg) scale(1.6)}
+.tk-note{font-size:clamp(18px,2.6vw,23px);letter-spacing:.3em;color:var(--red2);font-weight:700;text-align:center}
+
+/* ---------- 底部播放列 ---------- */
+.deck{margin-top:12px;width:min(96vw,980px);justify-self:center;background:linear-gradient(#352b28,#2a2220);border-top:4px solid #8e2b30;
+  border-radius:20px;display:flex;align-items:center;gap:16px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.minireels{display:flex;gap:8px;padding:8px 12px;border:1.5px solid #4d413c;border-radius:12px;background:#1f1817}
+.minireels svg{width:34px;height:34px}
+.deck .mid{flex:1;min-width:0}
+.deck .lab{font-family:var(--mono);color:var(--gold2);letter-spacing:.35em;font-size:14px;font-weight:700}
+.deck .lab i{color:#c2453f;font-style:normal;letter-spacing:.1em;margin-left:10px}
+.deck .ttl{color:#f1e9d8;font-size:clamp(18px,2.6vw,23px);letter-spacing:.2em;margin:2px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deck .bar{height:4px;background:#5a4d47;border-radius:4px;overflow:hidden}
+.deck .bar i{display:block;height:100%;width:0;background:#c2453f;transition:width .2s linear}
+.counter{font-family:var(--mono);font-weight:700;color:#e9d9b4;background:#0f0c0b;border-radius:8px;padding:10px 14px;font-size:clamp(20px,2.8vw,26px);letter-spacing:.3em;padding-right:.2em}
+.meter{display:flex;gap:3px;align-items:flex-end;height:26px}
+.meter i{width:5px;border-radius:2px;background:#4d413c;height:35%}
+.meter i:nth-child(2n){height:60%}.meter i:nth-child(3n){height:85%}.meter i:nth-child(5n){height:100%}
+.meter i.on{background:#d9b86b}
+.deck .meter{display:none}
+body[data-state=recording] .deck .meter{display:flex}
+
+/* ---------- 橫放 ---------- */
+@media (orientation:landscape){
+  .card{width:min(96vw,1120px)}
+  .cols{flex-direction:row;align-items:center;gap:4vw}
+  .col.a{flex:1.25}.col.b{flex:1}
+  .cassette{width:min(100%,calc((100dvh - 330px)*1.49))}
+}
+@media (orientation:portrait){
+  .cassette{width:min(100%,calc((100dvh - 560px)*1.49))}
+}
+
+/* ---------- 開機、密碼、後台 ---------- */
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(31,42,74,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:20px}
+.sheet[hidden]{display:none}
+.box{background:var(--label);border-radius:6px;padding:30px 32px;max-width:520px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);position:relative}
+.box::before{content:"";position:absolute;inset:10px;border:1px solid var(--gold);pointer-events:none}
+.box h2{margin:8px 0 10px;font-size:30px;letter-spacing:.14em;font-weight:900}
+.box p{font-size:17px;line-height:1.7;color:#5d4a33}
+.primary{border:2.5px solid var(--brown);background:var(--label);color:var(--ink);font-family:var(--mono);font-weight:700;font-size:22px;
+  padding:14px 34px;letter-spacing:.3em;box-shadow:7px 7px 0 var(--navy);margin-top:8px;position:relative;z-index:1}
+.primary:active{transform:translate(6px,6px);box-shadow:1px 1px 0 var(--navy)}
+.note{font-size:14px!important;color:var(--muted)!important}
+.pin-dots{display:flex;gap:14px;justify-content:center;margin:16px 0}
+.pin-dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--red2)}
+.pin-dots i.on{background:var(--red2)}
+.pad{display:grid;grid-template-columns:repeat(3,80px);gap:14px;justify-content:center;position:relative;z-index:1}
+.pad button{height:80px;border-radius:50%;border:2px solid #d3c49f;background:#fff;font-size:28px;font-family:var(--mono);color:var(--ink)}
+.pad button:active{background:#e6dcc6}
+.shake{animation:shk .4s}
+@keyframes shk{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+
+#admin{align-items:stretch;padding:0}
+.panel{background:var(--paper);width:min(760px,100%);margin:0 auto;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:max(20px,env(safe-area-inset-top)) 24px 60px;-webkit-user-select:text;user-select:text}
+.panel-head{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-20px;background:var(--paper);padding:10px 0;z-index:2}
+.panel-head h2{margin:0;font-size:26px;letter-spacing:.12em}
+.panel section{background:var(--label);border:1px solid #ddd0b2;border-radius:10px;padding:18px 20px;margin:14px 0}
+.panel h3{margin:0 0 10px;font-size:15px;color:var(--red2);letter-spacing:.3em;font-family:var(--mono)}
+.panel label{display:block;margin:10px 0;font-size:16px;color:var(--muted)}
+.panel input:not([type=checkbox]),.panel textarea,.panel select{display:block;width:100%;margin-top:6px;font-size:19px;padding:10px 12px;
+  border:1px solid #d3c49f;border-radius:8px;background:#fffdf7;font-family:var(--serif);color:var(--ink)}
+.panel label.chk{display:flex;align-items:center;gap:10px;color:var(--ink)}
+.panel label.chk input{width:22px;height:22px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.btn{border:1.5px solid var(--brown);background:#fffaf0;color:var(--ink);border-radius:6px;padding:10px 15px;font-size:16px}
+.btn.warn{color:var(--red2);border-color:#d7a4a2}
+.btn.solid{background:var(--navy);color:#fff;border-color:var(--navy)}
+#clipList{list-style:none;padding:0;margin:12px 0 0}
+#clipList li{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px dashed #d8cbad;font-size:16px}
+#clipList li span{flex:1;font-family:var(--mono)}
+#clipList li .btn{padding:8px 12px;font-size:15px}
+.panel .meter{height:30px}.panel .meter i{width:8px}
+.sign{text-align:center;font-size:13px;color:var(--muted);margin-top:24px}
+#player{z-index:60}
+#player video{max-width:92vw;max-height:76dvh;border-radius:8px;background:#000;position:relative;z-index:1}
+#player .box{max-width:none;width:auto;padding:16px}
+</style>
+</head>
+<body data-state="boot">
+<div id="app">
+  <main>
+    <div class="card">
+      <div class="cols">
+        <div class="col a">
+          <div>
+            <div class="eyebrow" id="tEyebrow">A WEDDING MIXTAPE · SIDE C</div>
+            <div class="date" id="tDate">2027.03.28</div>
+          </div>
+
+          <div class="cassette">
+            <svg viewBox="0 0 640 430" aria-hidden="true">
+              <defs><clipPath id="lab"><rect x="60" y="36" width="520" height="300" rx="16"/></clipPath></defs>
+              <rect x="4" y="4" width="632" height="422" rx="30" fill="#2b2321"/>
+              <rect x="16" y="16" width="608" height="398" rx="22" fill="none" stroke="#40352f" stroke-width="2.5"/>
+              <g fill="#4a3f3a" stroke="#1d1715" stroke-width="1.5">
+                <circle cx="36" cy="36" r="8"/><circle cx="604" cy="36" r="8"/><circle cx="36" cy="394" r="8"/><circle cx="604" cy="394" r="8"/>
+              </g>
+              <g stroke="#1d1715" stroke-width="2"><path d="M31,36h10M599,36h10M31,394h10M599,394h10"/></g>
+              <rect x="60" y="36" width="520" height="300" rx="16" fill="#f4efe2"/>
+              <g clip-path="url(#lab)">
+                <rect x="60" y="36" width="412" height="40" fill="#1f2a4a"/>
+                <rect x="472" y="36" width="108" height="40" fill="#8e2b30"/>
+              </g>
+              <text x="84" y="63" fill="#f4efe2" font-family="Courier Prime,Courier New,monospace" font-weight="700" font-size="19" letter-spacing="6" id="svgSide">SIDE C</text>
+              <text x="494" y="63" fill="#f4efe2" font-family="Courier Prime,Courier New,monospace" font-weight="700" font-size="18" letter-spacing="4">C-60</text>
+              <path d="M150,428 L184,352 L456,352 L490,428 Z" fill="#231c1a" stroke="#40352f" stroke-width="2.5"/>
+              <circle cx="236" cy="396" r="9" fill="#0e0b0a"/><circle cx="404" cy="396" r="9" fill="#0e0b0a"/>
+              <rect x="298" y="384" width="44" height="20" rx="4" fill="#0e0b0a"/>
+              <circle cx="320" cy="414" r="4" fill="#4a3f3a"/>
+            </svg>
+            <div class="face">
+              <div class="f-idle">
+                <div class="hand l1" id="tL1">把你的祝福</div>
+                <div class="hand l2" id="tL2">錄進我們的卡帶</div>
+                <div class="xi">囍</div>
+                <div class="side" id="tSide">C</div>
+              </div>
+              <div class="f-greet"><small>▶ NOW PLAYING</small><p id="greetText"></p></div>
+              <video id="cam" class="mirror" playsinline muted autoplay></video>
+              <div class="badge"><b></b>REC <span id="badgeTime">0:00</span></div>
+              <div class="count" id="count"></div>
+              <svg class="win" id="win" viewBox="0 0 360 96">
+                <defs><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+                <rect x="2" y="2" width="356" height="92" rx="46" fill="#1d1716"/>
+                <rect x="98" y="22" width="164" height="52" rx="5" fill="#3d2b21"/>
+                <circle id="packL" cx="62" cy="48" r="34" fill="#5b3e2c"/>
+                <circle id="packR" cx="298" cy="48" r="30" fill="#5b3e2c"/>
+                <g class="hub"><circle cx="62" cy="48" r="23" fill="#efe6d4" stroke="#b8ab92" stroke-width="2"/>
+                  <g fill="#1d1716"><rect x="58" y="27" width="8" height="10" rx="1"/><rect x="58" y="59" width="8" height="10" rx="1"/><rect x="41" y="44" width="10" height="8" rx="1"/><rect x="73" y="44" width="10" height="8" rx="1"/></g>
+                  <circle cx="62" cy="48" r="8" fill="#1d1716"/></g>
+                <g class="hub"><circle cx="298" cy="48" r="23" fill="#efe6d4" stroke="#b8ab92" stroke-width="2"/>
+                  <g fill="#1d1716"><rect x="294" y="27" width="8" height="10" rx="1"/><rect x="294" y="59" width="8" height="10" rx="1"/><rect x="277" y="44" width="10" height="8" rx="1"/><rect x="309" y="44" width="10" height="8" rx="1"/></g>
+                  <circle cx="298" cy="48" r="8" fill="#1d1716"/></g>
+                <rect x="2" y="2" width="356" height="92" rx="46" fill="url(#gl)"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="names" id="tNames"></div>
+        </div>
+
+        <div class="col b">
+          <div class="keys">
+            <button class="key lit" id="recBtn"><span class="t"><span class="dot"></span>REC</span><span class="s">開始錄</span></button>
+            <button class="key" id="stopBtn" disabled><span class="t"><span class="sq"></span>STOP</span><span class="s" id="stopSub">錄完了</span></button>
+          </div>
+          <div class="hint" id="hint">拿起話筒，按下 REC</div>
+          <div class="tracks">
+            <div data-t="1"><b>01</b>拿起話筒・放到耳邊</div>
+            <div data-t="2"><b>02</b>按下 ● REC</div>
+            <div data-t="3"><b>03</b>聽到「嗶」看鏡頭說話</div>
+            <div data-t="4"><b>04</b>說完按 ■ STOP</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ticket-wrap">
+        <div class="ticket">
+          <div class="tk-top"><span>幸福號　祝福專車</span><span>單程・不找零</span></div>
+          <div class="tk-route">
+            <div class="st">祝福<small>DEPART</small></div>
+            <div class="arr"></div>
+            <div class="st" style="text-align:right">蔚來<small>ARRIVE</small></div>
+          </div>
+          <div class="tk-grid">
+            <span><label>乘客</label><div class="zh" id="tkNo">第 1 位</div></span>
+            <span><label>錄音長度</label><div id="tkLen">0:00</div></span>
+            <span><label>乘車日期</label><div id="tkDate">2027.03.28</div></span>
+            <span><label>時間</label><div id="tkTime">12:00</div></span>
+          </div>
+          <svg class="stamp" viewBox="0 0 160 160">
+            <defs><path id="arcT" d="M30,80 A50,50 0 0 1 130,80"/><path id="arcB" d="M34,84 A46,46 0 0 0 126,84"/></defs>
+            <g fill="none" stroke="#a32f33"><circle cx="80" cy="80" r="74" stroke-width="5"/><circle cx="80" cy="80" r="64" stroke-width="2"/></g>
+            <text fill="#a32f33" font-size="17" font-weight="900" letter-spacing="5" font-family="Noto Serif TC,serif"><textPath href="#arcT" startOffset="50%" text-anchor="middle">祝福專車</textPath></text>
+            <text fill="#a32f33" font-size="17" font-weight="900" letter-spacing="5" font-family="Noto Serif TC,serif"><textPath href="#arcB" startOffset="50%" text-anchor="middle">已送達</textPath></text>
+            <rect x="18" y="68" width="124" height="26" fill="#a32f33"/>
+            <text x="80" y="87" text-anchor="middle" fill="#f4efe2" font-family="Courier Prime,monospace" font-weight="700" font-size="16" letter-spacing="2" id="stDate">2027.3.28</text>
+          </svg>
+        </div>
+        <div class="tk-note">請把話筒掛回去 ☎</div>
+      </div>
+    </div>
+  </main>
+
+  <div class="deck">
+    <div class="minireels" id="mini">
+      <svg viewBox="0 0 40 40"><g class="hub"><circle cx="20" cy="20" r="18" fill="#8a6a4c"/><circle cx="20" cy="20" r="11" fill="#efe6d4"/><g fill="#1d1716"><rect x="18" y="9" width="4" height="6"/><rect x="18" y="25" width="4" height="6"/><rect x="9" y="18" width="6" height="4"/><rect x="25" y="18" width="6" height="4"/></g><circle cx="20" cy="20" r="4" fill="#1d1716"/></g></svg>
+      <svg viewBox="0 0 40 40"><g class="hub"><circle cx="20" cy="20" r="14" fill="#8a6a4c"/><circle cx="20" cy="20" r="11" fill="#efe6d4"/><g fill="#1d1716"><rect x="18" y="9" width="4" height="6"/><rect x="18" y="25" width="4" height="6"/><rect x="9" y="18" width="6" height="4"/><rect x="25" y="18" width="6" height="4"/></g><circle cx="20" cy="20" r="4" fill="#1d1716"/></g></svg>
+    </div>
+    <div class="mid">
+      <div class="lab"><span id="dLab">SIDE C</span><i id="dDots">····</i></div>
+      <div class="ttl" id="dTtl">等待你的祝福</div>
+      <div class="bar"><i id="dBar"></i></div>
+    </div>
+    <div class="meter" id="dMeter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="counter" id="counter">0000</div>
+  </div>
+</div>
+
+<audio id="greetAudio" playsinline></audio>
+
+<!-- 開機 -->
+<div class="sheet" id="boot">
+  <div class="box">
+    <div class="eyebrow">A WEDDING MIXTAPE</div>
+    <h2>SIDE C・祝福留言</h2>
+    <p>工作人員：插好話筒、接上電源後，<br>按下面的按鈕啟用鏡頭與麥克風。</p>
+    <button class="primary" id="bootBtn">▶ START</button>
+    <p class="note" id="bootMsg"></p>
+    <p class="note">後台：連點最上方英文字 5 下（預設密碼 0000）</p>
+  </div>
+</div>
+
+<!-- 密碼 -->
+<div class="sheet" id="pin" hidden>
+  <div class="box" id="pinBox">
+    <h2>後台密碼</h2>
+    <div class="pin-dots" id="pinDots"></div>
+    <div class="pad" id="pad"></div>
+  </div>
+</div>
+
+<!-- 後台 -->
+<div class="sheet" id="admin" hidden>
+  <div class="panel">
+    <div class="panel-head"><h2>後台設定</h2><button class="btn solid" data-act="closeAdmin">完成</button></div>
+
+    <section>
+      <h3>畫面文字</h3>
+      <label>最上方英文<input id="fEyebrow"></label>
+      <label>日期<input id="fDate"></label>
+      <label>新人名字（用 × 分隔）<input id="fNames"></label>
+      <label>卡帶標籤 第一行<input id="fL1"></label>
+      <label>卡帶標籤 第二行<input id="fL2"></label>
+      <label>面別字母（標籤右下角）<input id="fSide" maxlength="2"></label>
+      <label>開場白（播放開場語音時顯示在卡帶上）<textarea id="fGreet" rows="3"></textarea></label>
+    </section>
+
+    <section>
+      <h3>RECORDING</h3>
+      <label>每段上限
+        <select id="fMax"><option value="30">30 秒</option><option value="45">45 秒</option><option value="60">60 秒</option><option value="90">90 秒</option><option value="120">120 秒</option></select>
+      </label>
+      <label class="chk"><input type="checkbox" id="fMirror">預覽畫面左右鏡像（像照鏡子，存檔不受影響）</label>
+      <label>管理密碼（數字）<input id="fPin" inputmode="numeric"></label>
+    </section>
+
+    <section>
+      <h3>GREETING・開場語音</h3>
+      <p class="note" id="gStatus"></p>
+      <div class="row">
+        <button class="btn" id="gRec">🎙 錄製</button>
+        <button class="btn" id="gUp">📁 上傳音檔</button>
+        <button class="btn" id="gPlay">▶ 試聽</button>
+        <button class="btn warn" id="gDel">刪除</button>
+      </div>
+      <input type="file" id="gFile" accept="audio/*" hidden>
+    </section>
+
+    <section>
+      <h3>TEST・設備測試</h3>
+      <p class="note">對話筒說話，格子會跳動＝收得到聲音</p>
+      <div class="meter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="row"><button class="btn" id="tBeep">播放嗶聲（應從話筒聽到）</button></div>
+      <p class="note" id="envInfo"></p>
+    </section>
+
+    <section>
+      <h3>MESSAGES・留言影片 <span id="clipCount"></span></h3>
+      <p class="note" id="storeInfo"></p>
+      <p class="note">建議婚禮中途和結束後各匯出一次。分享時選「儲存影片」存到相簿，或「儲存到檔案」。</p>
+      <div class="row" id="batchRow"></div>
+      <ul id="clipList"></ul>
+    </section>
+    <div class="sign">annjohn 與他的ai小夥伴協力製作</div>
+  </div>
+</div>
+
+<div class="sheet" id="player" hidden>
+  <div class="box"><video id="pv" controls playsinline></video><div class="row" style="justify-content:center;position:relative;z-index:1"><button class="btn" data-act="closePlayer">關閉</button></div></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const mb=b=>(b/1048576).toFixed(1)+' MB';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- 設定 ---------- */
+const SKEY='vgb-mixtape';
+const DEF={eyebrow:'A WEDDING MIXTAPE · SIDE C',date:'2027.03.28',names:'李昆蔚 × 甘育甄',l1:'把你的祝福',l2:'錄進我們的卡帶',side:'C',
+  greet:'嗨！謝謝你來參加我們的婚禮 ♥\n聽到「嗶」一聲之後，\n看著鏡頭、對著話筒說話吧！',max:60,pin:'0000',mirror:true};
+let S={...DEF};
+try{S={...DEF,...JSON.parse(localStorage.getItem(SKEY)||'{}')}}catch(e){}
+function saveS(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}applyS()}
+function applyS(){
+  $('#tEyebrow').textContent=S.eyebrow;$('#tDate').textContent=S.date;
+  $('#tNames').innerHTML=String(S.names).split(/[×xX]/).map(s=>esc(s.trim())).join('<i>×</i>');
+  $('#tL1').textContent=S.l1;$('#tL2').textContent=S.l2;$('#tSide').textContent=S.side;
+  $('#svgSide').textContent='SIDE '+(S.side||'C');$('#dLab').textContent='SIDE '+(S.side||'C');
+  $('#greetText').textContent=S.greet;
+  $('#cam').classList.toggle('mirror',!!S.mirror);
+}
+applyS();
+
+/* ---------- IndexedDB ---------- */
+const DB={
+  db:null,
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open('vgb',1);
+    r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('clips',{keyPath:'id',autoIncrement:true});d.createObjectStore('blobs');d.createObjectStore('kv')};
+    r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
+  req(store,mode,fn){return new Promise((res,rej)=>{const t=this.db.transaction(store,mode);const q=fn(t.objectStore(store));
+    t.oncomplete=()=>res(q?q.result:undefined);t.onerror=t.onabort=()=>rej(t.error)})},
+  saveClip(buf,type,dur){return new Promise((res,rej)=>{const t=this.db.transaction(['clips','blobs'],'readwrite');
+    const r=t.objectStore('clips').add({created:Date.now(),type,dur,size:buf.byteLength});
+    r.onsuccess=()=>t.objectStore('blobs').put({type,data:buf},r.result);
+    t.oncomplete=()=>res(r.result);t.onerror=t.onabort=()=>rej(t.error)})},
+  delClip(id){return new Promise((res,rej)=>{const t=this.db.transaction(['clips','blobs'],'readwrite');
+    t.objectStore('clips').delete(id);t.objectStore('blobs').delete(id);t.oncomplete=res;t.onerror=()=>rej(t.error)})},
+  clips(){return this.req('clips','readonly',s=>s.getAll())},
+  count(){return this.req('clips','readonly',s=>s.count())},
+  blob(id){return this.req('blobs','readonly',s=>s.get(id))},
+  get(k){return this.req('kv','readonly',s=>s.get(k))},
+  set(k,v){return this.req('kv','readwrite',s=>s.put(v,k))},
+  del(k){return this.req('kv','readwrite',s=>s.delete(k))}
+};
+const dbReady=DB.open().then(showCount).catch(e=>{$('#bootMsg').textContent='無法開啟本機儲存：'+e});
+async function showCount(){try{$('#counter').textContent=String(await DB.count()).padStart(4,'0')}catch(e){}}
+
+/* ---------- 聲音 ---------- */
+let actx=null;
+function ac(){if(!actx){const C=window.AudioContext||window.webkitAudioContext;actx=new C()}if(actx.state==='suspended')actx.resume();return actx}
+function tone(f,dur,vol=.25,type='sine',when=0){try{const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;
+  const t=a.currentTime+when;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);
+  g.gain.setValueAtTime(vol,t+Math.max(.01,dur-.02));g.gain.linearRampToValueAtTime(0,t+dur);
+  o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.03)}catch(e){}}
+function clunk(){try{const a=ac(),n=a.sampleRate*.07,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);
+  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=1200;g.gain.value=.55;
+  s.connect(f).connect(g).connect(a.destination);s.start();tone(110,.06,.25,'sine')}catch(e){}}
+
+/* ---------- 鏡頭、麥克風 ---------- */
+let stream=null,analyser=null,lvBuf=null;
+async function ensureStream(){
+  if(stream&&stream.getTracks().every(t=>t.readyState==='live'))return stream;
+  stream=await navigator.mediaDevices.getUserMedia({
+    video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},
+    audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const v=$('#cam');v.srcObject=stream;try{await v.play()}catch(e){}
+  try{const a=ac(),src=a.createMediaStreamSource(stream);analyser=a.createAnalyser();analyser.fftSize=512;src.connect(analyser);lvBuf=new Uint8Array(512)}catch(e){}
+  return stream;
+}
+function level(){if(!analyser)return 0;analyser.getByteTimeDomainData(lvBuf);let m=0;for(const v of lvBuf){const d=Math.abs(v-128);if(d>m)m=d}return Math.min(1,m/70)}
+(function meterLoop(){const l=level();document.querySelectorAll('.meter').forEach(m=>{if(!m.offsetParent)return;const n=Math.round(l*m.children.length);
+  [...m.children].forEach((b,i)=>b.classList.toggle('on',i<n))});requestAnimationFrame(meterLoop)})();
+function pickMime(kind){const L=kind==='audio'?['audio/mp4','audio/webm;codecs=opus','audio/webm']
+  :['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  for(const m of L){try{if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m}catch(e){}}return ''}
+let wakeLock=null;
+async function keepAwake(){try{if('wakeLock' in navigator)wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake()});
+
+/* ---------- 畫面狀態 ---------- */
+const UI={
+  idle:     {lab:'SIDE',ttl:'等待你的祝福',hint:'拿起話筒，按下 REC',track:2,stop:'錄完了'},
+  greeting: {lab:'NOW PLAYING',ttl:'新人想對你說…',hint:'請聽話筒裡的聲音',track:3,stop:'取消'},
+  countdown:{lab:'READY',ttl:'準備錄音',hint:'聽到「嗶」就開始說',track:3,stop:'取消'},
+  recording:{lab:'● NOW RECORDING',ttl:'錄下你的祝福',hint:'說完了，按 STOP',track:4,stop:'錄完了'},
+  saving:   {lab:'SAVING',ttl:'收錄中…',hint:'收錄中，請稍等',track:4,stop:'錄完了'},
+  thanks:   {lab:'END OF SIDE',ttl:'謝謝你的祝福',hint:'',track:0,stop:'錄完了'},
+  boot:     {lab:'SIDE',ttl:'等待你的祝福',hint:'拿起話筒，按下 REC',track:2,stop:'錄完了'}
+};
+let state='boot';
+function setState(s){
+  state=s;document.body.dataset.state=s;const u=UI[s];
+  const side=S.side||'C';
+  $('#dLab').textContent=(u.lab==='SIDE'||u.lab==='END OF SIDE')?u.lab+' '+side:u.lab;
+  $('#dTtl').textContent=u.ttl;$('#hint').textContent=u.hint;$('#stopSub').textContent=u.stop;
+  document.querySelectorAll('.tracks div').forEach(d=>d.classList.toggle('on',+d.dataset.t===u.track));
+  const busy=['greeting','countdown','recording','saving'].includes(s);
+  $('#recBtn').classList.toggle('latched',busy);$('#recBtn').classList.toggle('lit',s==='idle');
+  $('#recBtn').disabled=!(s==='idle');
+  $('#stopBtn').disabled=!(s==='greeting'||s==='countdown'||s==='recording');
+  $('#stopBtn').classList.toggle('lit',s==='recording');
+  const spin=['greeting','recording','countdown'].includes(s);
+  $('#win').classList.toggle('spin',spin);$('#mini').classList.toggle('spin',spin);
+  $('#win').classList.toggle('slow',s!=='recording');$('#mini').classList.toggle('slow',s!=='recording');
+  if(s==='idle'){showCount();setTape(.25);$('#dBar').style.width='0'}
+}
+function setTape(p){$('#packL').setAttribute('r',(26+16*p).toFixed(1));$('#packR').setAttribute('r',(42-16*p).toFixed(1))}
+setTape(.25);setState('boot');
+
+/* ---------- 流程 ---------- */
+let token=0,pendingRes=null;
+function waitCancellable(p){return new Promise(res=>{pendingRes=res;p.then(res)})}
+
+$('#recBtn').addEventListener('click',()=>{if(state!=='idle')return;clunk();startCall()});
+$('#stopBtn').addEventListener('click',()=>{
+  if(state==='recording'){if((performance.now()-recStart)<2500)return;clunk();hangUp()}
+  else if(state==='greeting'||state==='countdown'){clunk();cancelCall()}
+});
+
+async function startCall(){
+  const my=++token;
+  setState('greeting');
+  try{await ensureStream()}catch(e){$('#hint').textContent='鏡頭或麥克風無法啟用';await wait(2000);setState('idle');return}
+  const g=await DB.get('greeting').catch(()=>null);
+  if(g&&g.data){
+    const a=$('#greetAudio');a.src=URL.createObjectURL(new Blob([g.data],{type:g.type}));
+    await waitCancellable(new Promise(res=>{a.onended=res;a.onerror=res;a.play().catch(res);setTimeout(res,90000)}));
+    a.pause();URL.revokeObjectURL(a.src);
+  }else{
+    await waitCancellable(wait(Math.min(8000,2500+S.greet.length*80)));
+  }
+  if(my!==token)return;
+  setState('countdown');
+  for(let n=3;n>=1;n--){$('#count').textContent=n;tone(660,.12,.18);await waitCancellable(wait(1000));if(my!==token)return}
+  $('#count').textContent='';
+  tone(1000,.6,.3);await wait(700);
+  if(my!==token)return;
+  startRecording();
+}
+function cancelCall(){token++;$('#greetAudio').pause();$('#count').textContent='';if(pendingRes)pendingRes();setState('idle')}
+
+let rec=null,chunks=[],recStart=0,recTimer=0,recDur=0,recMime='';
+function startRecording(){
+  chunks=[];recMime=pickMime('video');
+  const opt={videoBitsPerSecond:2500000,audioBitsPerSecond:128000};if(recMime)opt.mimeType=recMime;
+  try{rec=new MediaRecorder(stream,opt)}catch(e){try{rec=new MediaRecorder(stream)}catch(e2){$('#hint').textContent='這台裝置不支援錄影';setState('idle');return}}
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onstop=finishRecording;
+  rec.start(1000);recStart=performance.now();
+  setState('recording');
+  recTimer=setInterval(updateRec,200);updateRec();
+}
+function updateRec(){
+  const el=(performance.now()-recStart)/1000,max=+S.max,p=Math.min(1,el/max);
+  $('#badgeTime').textContent=fmt(el);
+  $('#counter').textContent=String(Math.floor(el)).padStart(4,'0');
+  $('#dBar').style.width=(p*100)+'%';setTape(p);
+  const left=Math.ceil(max-el);
+  if(left<=10){document.body.classList.add('ending');$('#hint').textContent='還剩 '+Math.max(0,left)+' 秒，準備說再見'}
+  else{document.body.classList.remove('ending');$('#hint').textContent='說完了，按 STOP'}
+  if(el>=max)hangUp();
+}
+function hangUp(){
+  if(state!=='recording')return;
+  clearInterval(recTimer);document.body.classList.remove('ending');
+  recDur=(performance.now()-recStart)/1000;
+  setState('saving');
+  try{rec.stop()}catch(e){finishRecording()}
+}
+async function finishRecording(){
+  const type=(rec&&rec.mimeType)||recMime||'video/mp4';
+  const blob=new Blob(chunks,{type});chunks=[];
+  tone(425,.32,.18);tone(425,.32,.18,'sine',.55);
+  let n=0,ok=true;
+  try{if(blob.size<1000)throw new Error('empty');await DB.saveClip(await blob.arrayBuffer(),type,recDur);n=await DB.count()}
+  catch(e){console.error(e);ok=false}
+  const d=new Date(),p=x=>String(x).padStart(2,'0');
+  $('#tkNo').textContent=ok?'第 '+n+' 位':'未收錄';
+  $('#tkLen').textContent=fmt(recDur);
+  $('#tkDate').textContent=d.getFullYear()+'.'+p(d.getMonth()+1)+'.'+p(d.getDate());
+  $('#tkTime').textContent=p(d.getHours())+':'+p(d.getMinutes());
+  $('#stDate').textContent=d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate();
+  document.querySelector('.tk-note').textContent=ok?'請把話筒掛回去 ☎':'這段好像沒錄到，請再按一次 REC';
+  setState('thanks');
+  if(ok)setTimeout(()=>tone(180,.08,.2,'triangle'),1250);
+  setTimeout(()=>{if(state==='thanks')setState('idle')},ok?7000:4000);
+}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;
+  ({closeAdmin,closePlayer:()=>{$('#pv').pause();$('#player').hidden=true}})[a.dataset.act]?.()});
+
+/* ---------- 開機 ---------- */
+if(!window.isSecureContext)$('#bootMsg').textContent='⚠️ 目前不是 HTTPS 網址，iPad 會拒絕開鏡頭。請放到 GitHub Pages 等 https 網址。';
+$('#bootBtn').addEventListener('click',async()=>{
+  ac();clunk();
+  await dbReady;
+  try{await ensureStream()}catch(e){$('#bootMsg').textContent='無法啟用鏡頭／麥克風：'+(e.name||e)+'。請到 設定 › Safari › 相機、麥克風 允許。';return}
+  keepAwake();
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  $('#boot').hidden=true;setState('idle');
+});
+
+/* ---------- 後台 ---------- */
+let taps=[];
+$('#tEyebrow').addEventListener('click',()=>{const n=Date.now();taps=taps.filter(t=>n-t<2500);taps.push(n);
+  if(taps.length>=5){taps=[];if(state==='idle'||state==='boot')openPin()}});
+let pinIn='';
+function drawPin(){$('#pinDots').innerHTML=[...Array(String(S.pin).length)].map((_,i)=>'<i class="'+(i<pinIn.length?'on':'')+'"></i>').join('')}
+function openPin(){pinIn='';drawPin();$('#pin').hidden=false}
+$('#pad').innerHTML=['1','2','3','4','5','6','7','8','9','✕','0','⌫'].map(k=>'<button data-k="'+k+'">'+k+'</button>').join('');
+$('#pad').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;
+  if(k==='✕'){$('#pin').hidden=true;return}
+  if(k==='⌫'){pinIn=pinIn.slice(0,-1);drawPin();return}
+  pinIn+=k;drawPin();
+  if(pinIn.length>=String(S.pin).length){
+    if(pinIn===String(S.pin)){$('#pin').hidden=true;openAdmin()}
+    else{const c=$('#pinBox');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');pinIn='';setTimeout(drawPin,300)}
+  }});
+
+const F={fEyebrow:'eyebrow',fDate:'date',fNames:'names',fL1:'l1',fL2:'l2',fSide:'side',fGreet:'greet',fMax:'max',fPin:'pin'};
+async function openAdmin(){
+  await dbReady;
+  for(const id in F)$('#'+id).value=S[F[id]];
+  $('#fMirror').checked=!!S.mirror;
+  $('#admin').hidden=false;
+  refreshGreet();refreshClips();
+  const env=[];env.push(window.isSecureContext?'HTTPS ✓':'⚠️ 非 HTTPS');env.push('錄影格式：'+(pickMime('video')||'系統預設'));
+  try{if(navigator.storage&&navigator.storage.persisted)env.push(await navigator.storage.persisted()?'儲存空間已鎖定 ✓':'儲存空間未鎖定（建議加入主畫面使用）')}catch(e){}
+  $('#envInfo').textContent=env.join('　·　');
+  ensureStream().catch(()=>{});
+}
+function closeAdmin(){if(gRec)gRec.stop();$('#greetAudio').pause();$('#admin').hidden=true;if(state==='idle')setState('idle')}
+for(const id in F)$('#'+id).addEventListener('input',e=>{let v=e.target.value;if(id==='fPin'){v=v.replace(/\D/g,'')||'0000'}S[F[id]]=v;saveS()});
+$('#fMirror').addEventListener('change',e=>{S.mirror=e.target.checked;saveS()});
+
+async function refreshGreet(){const g=await DB.get('greeting').catch(()=>null);
+  $('#gStatus').textContent=g?'已設定開場語音 ✓（'+mb(g.data.byteLength)+'）。賓客按 REC 後會先從話筒聽到這段。'
+    :'尚未設定：賓客按 REC 後只會在卡帶上顯示開場白文字，幾秒後直接「嗶」開始錄影。'}
+let gRec=null;
+$('#gRec').addEventListener('click',async()=>{
+  if(gRec){gRec.stop();return}
+  try{await ensureStream()}catch(e){alert('麥克風無法啟用');return}
+  const m=pickMime('audio'),ch=[];
+  const r=new MediaRecorder(new MediaStream(stream.getAudioTracks()),m?{mimeType:m}:undefined);
+  r.ondataavailable=e=>e.data.size&&ch.push(e.data);
+  r.onstop=async()=>{gRec=null;$('#gRec').textContent='🎙 錄製';const b=new Blob(ch,{type:r.mimeType||m||'audio/mp4'});
+    if(b.size>500)await DB.set('greeting',{type:b.type,data:await b.arrayBuffer()});refreshGreet()};
+  r.start();gRec=r;$('#gRec').textContent='⏹ 停止錄音（錄音中…）';
+});
+$('#gUp').addEventListener('click',()=>$('#gFile').click());
+$('#gFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
+  await DB.set('greeting',{type:f.type||'audio/mpeg',data:await f.arrayBuffer()});e.target.value='';refreshGreet()});
+$('#gPlay').addEventListener('click',async()=>{const g=await DB.get('greeting');if(!g){alert('還沒有開場語音');return}
+  const a=$('#greetAudio');a.src=URL.createObjectURL(new Blob([g.data],{type:g.type}));a.play().catch(()=>{})});
+$('#gDel').addEventListener('click',async()=>{if(!confirm('刪除開場語音？'))return;await DB.del('greeting');refreshGreet()});
+$('#tBeep').addEventListener('click',()=>tone(1000,.6,.3));
+
+function clipName(c){const d=new Date(c.created),p=n=>String(n).padStart(2,'0');
+  return 'sideC_'+String(c.id).padStart(3,'0')+'_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+(c.type.includes('mp4')?'.mp4':'.webm')}
+async function clipFile(c){const b=await DB.blob(c.id);return new File([b.data],clipName(c),{type:b.type})}
+async function shareFiles(files){
+  try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files});return}}
+  catch(e){if(e.name==='AbortError')return;alert('分享失敗，請改用單段匯出')}
+  files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()});
+}
+let clipCache=[];
+async function refreshClips(){
+  clipCache=(await DB.clips()).sort((a,b)=>a.id-b.id);
+  const total=clipCache.reduce((s,c)=>s+c.size,0);
+  $('#clipCount').textContent='（'+clipCache.length+' 段）';
+  let info='共 '+mb(total);
+  try{const est=await navigator.storage.estimate();info+='　·　可用約 '+mb(est.quota-est.usage)}catch(e){}
+  $('#storeInfo').textContent=info;
+  const B=6,rows=[];
+  for(let i=0;i<clipCache.length;i+=B)rows.push('<button class="btn solid" data-batch="'+i+'">匯出 #'+(i+1)+'–'+Math.min(i+B,clipCache.length)+'</button>');
+  $('#batchRow').innerHTML=rows.join('')||'<span class="note">還沒有留言</span>';
+  $('#clipList').innerHTML=clipCache.slice().reverse().map(c=>{const d=new Date(c.created);
+    return '<li><span>#'+String(c.id).padStart(3,'0')+'　'+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'　'+fmt(c.dur)+'　'+mb(c.size)+'</span>'+
+      '<button class="btn" data-play="'+c.id+'">▶</button><button class="btn" data-share="'+c.id+'">匯出</button><button class="btn warn" data-del="'+c.id+'">刪</button></li>'}).join('');
+}
+$('#batchRow').addEventListener('click',async e=>{const i=e.target.dataset.batch;if(i==null)return;
+  e.target.disabled=true;const files=[];for(const c of clipCache.slice(+i,+i+6))files.push(await clipFile(c));e.target.disabled=false;shareFiles(files)});
+$('#clipList').addEventListener('click',async e=>{const ds=e.target.dataset;
+  const c=clipCache.find(x=>x.id==(ds.play||ds.share||ds.del));if(!c)return;
+  if(ds.play){const f=await clipFile(c);const v=$('#pv');v.src=URL.createObjectURL(f);$('#player').hidden=false;v.play().catch(()=>{})}
+  if(ds.share)shareFiles([await clipFile(c)]);
+  if(ds.del&&confirm('刪除第 '+c.id+' 段留言？刪了就救不回來。')){await DB.delClip(c.id);refreshClips();showCount()}});
+</script>
+</body>
+</html>
