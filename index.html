@@ -61,7 +61,7 @@ body.tvon header,body.tvon .stage{opacity:.12}
 body[data-state=thanks] header,body[data-state=thanks] .stage{opacity:.12}
 
 /* 錄影帶 */
-.tapebox{position:relative;aspect-ratio:1/.62;overflow:hidden}
+.tapebox{position:relative;aspect-ratio:1/.62;clip-path:inset(-40% -8% 0 -8%)}
 .tape-move{position:absolute;left:3.5%;width:93%;bottom:4%;transition:transform .75s cubic-bezier(.2,1.25,.4,1)}
 body.inserted .tape-move{transform:translateY(118%);transition:transform .8s cubic-bezier(.55,0,.8,.3)}
 .tape-bob{animation:bob 3.2s ease-in-out infinite}
@@ -128,7 +128,7 @@ body.inserted .tape-bob{animation:none}
 .cnt span{position:relative;z-index:1;font-family:var(--vhs);color:#fff;font-size:calc(var(--tw)*.36);line-height:1;text-shadow:0 0 calc(var(--tw)*.02) rgba(255,255,255,.6)}
 .cnt span.pop{animation:pop .9s ease-out}
 @keyframes pop{0%{transform:scale(1.35);opacity:0}15%{opacity:1}100%{transform:scale(1)}}
-.osd{font-family:var(--vhs);color:#fff;font-size:calc(var(--tw)*.058);letter-spacing:.06em;
+.osd{font-family:var(--vhs);color:#fff;font-size:calc(var(--tw)*.047);letter-spacing:.06em;
   text-shadow:calc(var(--tw)*.004) calc(var(--tw)*.004) 0 rgba(0,0,0,.8)}
 .osd span{position:absolute;line-height:1}
 .o-rec{left:8%;top:9%}
@@ -160,7 +160,7 @@ body.ending .o-warn{opacity:1;animation:blink .8s step-end infinite}
 .legs{height:7.7%;width:100%;display:block}
 
 /* ---------- 下方控制 ---------- */
-.lower{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.4vh,14px)}
+.lower{display:flex;flex-direction:column;align-items:center;gap:clamp(30px,5vh,52px)}
 .keys{display:flex;gap:clamp(12px,3vw,26px);width:100%;justify-content:center}
 .key{position:relative;flex:1;max-width:250px;border:2.5px solid var(--brown);background:var(--label);color:var(--ink);
   padding:clamp(9px,1.5vh,16px) 8px clamp(8px,1.3vh,13px);border-radius:3px;box-shadow:7px 7px 0 var(--navy);
@@ -172,18 +172,49 @@ body.ending .o-warn{opacity:1;animation:blink .8s step-end infinite}
 .key:active,.key.latched{transform:translate(6px,6px);box-shadow:1px 1px 0 var(--navy)}
 .key.latched{background:#e6dcc6}
 .key:disabled{opacity:.38}
-.key.lit{animation:lit 1.6s ease-in-out infinite}
-@keyframes lit{50%{box-shadow:7px 7px 0 var(--navy),0 0 0 7px rgba(184,50,47,.22)}}
-.hint{font-size:clamp(17px,2.8vw,24px);letter-spacing:.3em;padding-left:.3em;color:var(--red2);font-weight:700;text-align:center;min-height:1.4em;white-space:nowrap}
-body.ending .hint{animation:blink .9s infinite}
-.tracks{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:5px clamp(10px,3vw,24px);border-top:1px dashed #c9bb98;padding-top:10px;
-  font-size:clamp(13px,2.1vw,17px)}
-.tracks div{display:flex;gap:.5em;align-items:baseline;color:#9a8d74;white-space:nowrap;transition:color .3s}
-.tracks b{font-family:var(--mono);color:#b5a888;font-weight:700}
-.tracks div.on{color:var(--ink);font-weight:700}
-.tracks div.on b{color:var(--red2)}
-.tracks div.on b::before{content:"▶"}
-@media (max-height:720px){.tracks{display:none}}
+.key.lit{animation:lit 1.4s ease-in-out infinite}
+@keyframes lit{0%,100%{outline:3px solid rgba(184,50,47,0);outline-offset:4px}50%{outline:4px solid rgba(184,50,47,.75);outline-offset:9px}}
+.keys{position:relative}
+.finger{position:absolute;top:-1.15em;font-size:clamp(40px,7vw,64px);line-height:1;pointer-events:none;opacity:0;transform:translateX(-50%);
+  transition:left .4s,opacity .3s;filter:drop-shadow(0 4px 4px rgba(0,0,0,.3));z-index:3}
+.finger.on{opacity:1;animation:poke .9s ease-in-out infinite}
+@keyframes poke{50%{margin-top:14px}}
+
+.guide{width:100%;display:flex;align-items:center;gap:clamp(12px,2.6vw,22px);padding:clamp(10px,1.6vh,16px) clamp(12px,2.6vw,22px);
+  background:var(--navy);color:#f4efe2;border-radius:10px;border:3px solid #0f1730;box-shadow:0 8px 18px rgba(20,25,50,.25);transition:background .3s}
+.g-icon{flex:none;width:clamp(68px,13vw,112px);aspect-ratio:1;border-radius:14px;background:rgba(255,255,255,.08);display:grid;place-items:center;--lv:0}
+.g-icon svg{width:88%;height:88%;overflow:visible}
+.g-txt{min-width:0;flex:1}
+.g-step{font-family:var(--mono);font-weight:700;color:var(--gold2);letter-spacing:.28em;font-size:clamp(12px,1.8vw,15px)}
+.g-title{font-weight:900;font-size:clamp(24px,4.6vw,42px);letter-spacing:.08em;line-height:1.2;margin:2px 0 3px}
+.g-sub{font-size:clamp(14px,2.3vw,20px);letter-spacing:.08em;opacity:.85;line-height:1.4}
+body[data-state=recording] .guide{background:#8e2b30;border-color:#5e1a1d}
+body.ending .guide{animation:alarm .6s steps(2) infinite}
+@keyframes alarm{50%{background:#c0392b}}
+body[data-state=thanks] .guide,body[data-state=ejecting] .guide{background:#f4efe2;color:var(--ink);border-color:var(--brown)}
+body.go .guide{animation:go .25s steps(2) 6}
+@keyframes go{50%{background:#e2b23a;color:#2b2321}}
+
+/* 圖示動畫 */
+#ic-hs,#ic-waves,#ic-bars,#ic-base,#ic-num{opacity:0;transition:opacity .2s}
+#ic-hs{transform-box:view-box;transform-origin:50% 60%}
+.g-icon[data-i=pickup] #ic-hs{opacity:1;animation:lift 1.8s ease-in-out infinite}
+.g-icon[data-i=pickup] #ic-base{opacity:1}
+@keyframes lift{0%,25%{transform:translateY(16px) rotate(0)}55%,80%{transform:translate(-4px,-10px) rotate(-22deg)}100%{transform:translateY(16px) rotate(0)}}
+.g-icon[data-i=ring] #ic-hs,.g-icon[data-i=ring] #ic-waves{opacity:1}
+.g-icon[data-i=ring] #ic-hs{animation:wig .5s ease-in-out infinite}
+.g-icon[data-i=ring] #ic-waves{animation:blink .5s step-end infinite}
+@keyframes wig{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+.g-icon[data-i=listen] #ic-hs{opacity:1;transform:rotate(-12deg)}
+.g-icon[data-i=listen] #ic-waves{opacity:calc(.35 + var(--lv)*1.4);transform-box:view-box;transform-origin:30% 30%;transform:scale(calc(.9 + var(--lv)*.5))}
+.g-icon[data-i=listen].fake #ic-waves{animation:wv .7s ease-in-out infinite}
+@keyframes wv{50%{opacity:1;transform:scale(1.25)}}
+.g-icon[data-i=mic] #ic-bars{opacity:1}
+.g-icon[data-i=count] #ic-num{opacity:1}
+.g-icon[data-i=hangup] #ic-hs,.g-icon[data-i=hangup] #ic-base{opacity:1}
+.g-icon[data-i=hangup] #ic-hs{animation:down 1.6s ease-in-out infinite}
+@keyframes down{0%,15%{transform:translate(-4px,-12px) rotate(-22deg)}55%,100%{transform:translateY(16px) rotate(0)}}
+@media (max-height:700px){.g-sub{display:none}}
 
 /* ---------- 車票 ---------- */
 .ticket-wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:none;opacity:0;transition:opacity .4s;z-index:6}
@@ -382,7 +413,7 @@ body[data-state=recording] .deck .meter{display:flex}
       <!-- 映像管電視 -->
       <div class="tvwrap" id="tv">
         <div class="tv">
-          <svg class="antenna" viewBox="0 0 100 16" preserveAspectRatio="none">
+          <svg class="antenna" viewBox="0 0 100 16">
             <path d="M50,15 L28,1.2" stroke="#8a8378" stroke-width=".7"/><path d="M50,15 L73,1.8" stroke="#8a8378" stroke-width=".7"/>
             <circle cx="28" cy="1.2" r=".9" fill="#c9c2b4"/><circle cx="73" cy="1.8" r=".9" fill="#c9c2b4"/>
             <path d="M42,16 Q50,10.5 58,16 Z" fill="#2b2321"/>
@@ -414,8 +445,8 @@ body[data-state=recording] .deck .meter{display:flex}
               <div class="knob ch"></div><div class="knob"></div>
             </div>
           </div>
-          <svg class="legs" viewBox="0 0 100 8" preserveAspectRatio="none">
-            <path d="M14,0 H20 L12,8 H9 Z" fill="#4a2a14"/><path d="M80,0 H86 L91,8 H88 Z" fill="#4a2a14"/>
+          <svg class="legs" viewBox="0 0 100 7.7">
+            <path d="M14,0 H20 L12.6,7.7 H9.4 Z" fill="#4a2a14"/><path d="M80,0 H86 L90.6,7.7 H87.4 Z" fill="#4a2a14"/>
           </svg>
         </div>
       </div>
@@ -448,16 +479,27 @@ body[data-state=recording] .deck .meter{display:flex}
     </div>
 
     <div class="lower">
+      <div class="guide">
+        <div class="g-icon" id="gIcon" data-i="pickup">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <rect id="ic-base" x="14" y="80" width="72" height="9" rx="4.5" fill="#c9a96b"/>
+            <g id="ic-hs"><path transform="translate(12,10) scale(3.1)" fill="currentColor" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></g>
+            <g id="ic-waves" fill="none" stroke="#e8c36a" stroke-width="5" stroke-linecap="round">
+              <path d="M58,18 a24,24 0 0 1 24,24"/><path d="M58,4 a38,38 0 0 1 38,38"/></g>
+            <g id="ic-bars" fill="currentColor"></g>
+            <text id="ic-num" x="50" y="78" text-anchor="middle" fill="currentColor" font-family="VT323,Courier Prime,monospace" font-size="86">3</text>
+          </svg>
+        </div>
+        <div class="g-txt">
+          <div class="g-step" id="gStep">STEP 1 → 2</div>
+          <div class="g-title" id="gTitle">拿起話筒，按 REC</div>
+          <div class="g-sub" id="gSub">先把話筒放到耳邊，再按下面紅色的 REC</div>
+        </div>
+      </div>
       <div class="keys">
+        <div class="finger" id="finger">👇</div>
         <button class="key lit" id="recBtn"><span class="t"><span class="dot"></span>REC</span><span class="s">開始錄</span></button>
         <button class="key" id="stopBtn" disabled><span class="t"><span class="sq"></span>STOP</span><span class="s" id="stopSub">錄完了</span></button>
-      </div>
-      <div class="hint" id="hint">拿起話筒，按下 REC</div>
-      <div class="tracks">
-        <div data-t="1"><b>01</b>拿起話筒</div>
-        <div data-t="2"><b>02</b>按下 ● REC</div>
-        <div data-t="3"><b>03</b>嗶聲後看鏡頭說話</div>
-        <div data-t="4"><b>04</b>說完按 ■ STOP</div>
       </div>
     </div>
   </div>
@@ -520,6 +562,14 @@ body[data-state=recording] .deck .meter{display:flex}
       <label>管理密碼（數字）<input id="fPin" inputmode="numeric"></label>
     </section>
     <section>
+      <h3>SOUND・話筒音效</h3>
+      <label>話筒音量 <b id="volTxt"></b>（婚宴現場建議 150% 以上）
+        <input type="range" id="fVol" min="0.5" max="3" step="0.1"></label>
+      <label class="chk"><input type="checkbox" id="fTts">沒有錄開場語音時，用語音朗讀開場白</label>
+      <label class="chk"><input type="checkbox" id="fDial">按 REC 後先播「撥號＋響鈴＋接通」音效</label>
+      <div class="row"><button class="btn" id="tDial">試聽：撥號接通</button><button class="btn" id="tBusy">試聽：掛斷嘟嘟聲</button><button class="btn" id="tSpeak">試聽：朗讀開場白</button></div>
+    </section>
+    <section>
       <h3>GREETING・開場語音</h3>
       <p class="note" id="gStatus"></p>
       <div class="row">
@@ -536,6 +586,11 @@ body[data-state=recording] .deck .meter{display:flex}
       <div class="meter"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="row"><button class="btn" id="tBeep">播放嗶聲（應從話筒聽到）</button></div>
       <p class="note" id="envInfo"></p>
+    </section>
+    <section>
+      <h3>STORAGE・本機儲存</h3>
+      <p id="persistInfo" style="font-size:17px;margin:4px 0"></p>
+      <p class="note">每段留言在按下 STOP 後就寫進 iPad 本機資料庫，關掉網頁、重開機、沒電關機都不會消失。只有「清除 Safari 網站資料」或刪掉主畫面上的這個 App 會清掉，婚禮前後都不要做。</p>
     </section>
     <section>
       <h3>MESSAGES・留言影片 <span id="clipCount"></span></h3>
@@ -562,7 +617,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 /* ---------- 設定 ---------- */
 const SKEY='vgb-vhs';
 const DEF={eyebrow:'A WEDDING MIXTAPE · SIDE C',date:'2027.03.28',names:'李昆蔚 × 甘育甄',l1:'把你的祝福',l2:'錄進我們的錄影帶',side:'C',
-  greet:'嗨！謝謝你來參加我們的婚禮 ♥\n聽到「嗶」一聲之後，\n看著鏡頭、對著話筒說話吧！',max:60,pin:'0000',mirror:true};
+  greet:'嗨！謝謝你來參加我們的婚禮 ♥\n聽到「嗶」一聲之後，\n看著鏡頭、對著話筒說話吧！',max:60,pin:'0000',mirror:true,vol:1.6,tts:true,dial:true};
 let S={...DEF};
 try{S={...DEF,...JSON.parse(localStorage.getItem(SKEY)||'{}')}}catch(e){}
 function saveS(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}applyS()}
@@ -584,7 +639,7 @@ const DB={
     r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
   req(store,mode,fn){return new Promise((res,rej)=>{const t=this.db.transaction(store,mode);const q=fn(t.objectStore(store));
     t.oncomplete=()=>res(q?q.result:undefined);t.onerror=t.onabort=()=>rej(t.error)})},
-  saveClip(buf,type,dur){return new Promise((res,rej)=>{const t=this.db.transaction(['clips','blobs'],'readwrite');
+  saveClip(buf,type,dur){return new Promise((res,rej)=>{let t;try{t=this.db.transaction(['clips','blobs'],'readwrite',{durability:'strict'})}catch(e){t=this.db.transaction(['clips','blobs'],'readwrite')}
     const r=t.objectStore('clips').add({created:Date.now(),type,dur,size:buf.byteLength});
     r.onsuccess=()=>t.objectStore('blobs').put({type,data:buf},r.result);
     t.oncomplete=()=>res(r.result);t.onerror=t.onabort=()=>rej(t.error)})},
@@ -600,19 +655,43 @@ const DB={
 const dbReady=DB.open().then(showCount).catch(e=>{$('#bootMsg').textContent='無法開啟本機儲存：'+e});
 async function showCount(){try{$('#counter').textContent=String(await DB.count()).padStart(4,'0')}catch(e){}}
 
-/* ---------- 聲音 ---------- */
-let actx=null;
+/* ---------- 聲音（全部從話筒播出，所以用電話音效） ---------- */
+let actx=null,master=null;
 function ac(){if(!actx){const C=window.AudioContext||window.webkitAudioContext;actx=new C()}if(actx.state==='suspended')actx.resume();return actx}
-function tone(f,dur,vol=.25,type='sine',when=0){try{const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;
-  const t=a.currentTime+when;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);
-  g.gain.setValueAtTime(vol,t+Math.max(.01,dur-.02));g.gain.linearRampToValueAtTime(0,t+dur);
-  o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.03)}catch(e){}}
-function noiseBurst(d,v,ft,ff){try{const a=ac(),n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);
-  for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(ft==='lowpass'?Math.pow(1-i/n,4):1);
-  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type=ft;f.frequency.value=ff;
-  g.gain.setValueAtTime(v,a.currentTime);g.gain.linearRampToValueAtTime(0,a.currentTime+d);s.connect(f).connect(g).connect(a.destination);s.start()}catch(e){}}
-const clunk=(v=.55)=>{noiseBurst(.07,v,'lowpass',1200);tone(110,.06,v*.45)};
-const hiss=(d=.6)=>noiseBurst(d,.05,'highpass',1800);
+function out(){const a=ac();if(!master){master=a.createGain();master.connect(a.destination)}master.gain.value=+S.vol||1;return master}
+function tone(f,dur,vol=.22,type='sine',when=0,f2){try{const a=ac(),g=a.createGain(),t=a.currentTime+when;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.setValueAtTime(vol,t+Math.max(.012,dur-.02));g.gain.linearRampToValueAtTime(0,t+dur);
+  g.connect(out());[f,f2].filter(Boolean).forEach(fr=>{const o=a.createOscillator();o.type=type;o.frequency.value=fr;o.connect(g);o.start(t);o.stop(t+dur+.03)})}catch(e){}}
+function noiseBurst(d,v,ft,ff,when=0){try{const a=ac(),n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);
+  for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=b;f.type=ft;f.frequency.value=ff;g.gain.value=v;
+  s.connect(f).connect(g).connect(out());s.start(a.currentTime+when)}catch(e){}}
+const click=(v=.35)=>noiseBurst(.03,v,'bandpass',2500);                 // 按鍵
+const pickupClick=()=>{noiseBurst(.05,.6,'lowpass',900);noiseBurst(.03,.4,'bandpass',2200,.06)}; // 對方接起
+const DTMF={'0':[941,1336],'1':[697,1209],'2':[697,1336],'3':[697,1477],'4':[770,1209],'5':[770,1336],'6':[770,1477],'7':[852,1209],'8':[852,1336],'9':[852,1477]};
+const dialTone=d=>tone(350,d,.16,'sine',0,440);
+function dtmf(str){[...str].forEach((k,i)=>{const f=DTMF[k];if(f)tone(f[0],.11,.16,'sine',i*.18,f[1])});return str.length*.18}
+const ringback=()=>tone(440,1.0,.16,'sine',0,480);
+function busy(n=4){for(let i=0;i<n;i++)tone(480,.38,.18,'sine',i*.76,620)}
+const beep=()=>tone(1000,.7,.3);
+/* 朗讀 */
+function speakable(t){return String(t).replace(/[♥❤🔊☎「」]/g,'').replace(/\n+/g,'，')}
+function speak(text){return new Promise(res=>{try{if(!('speechSynthesis' in window))return res();
+  const u=new SpeechSynthesisUtterance(speakable(text));u.lang='zh-TW';u.rate=.92;u.volume=1;
+  const v=speechSynthesis.getVoices().find(v=>/zh[-_]TW/i.test(v.lang));if(v)u.voice=v;
+  u.onend=res;u.onerror=res;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(res,25000)}catch(e){res()}})}
+/* 開場語音：用 WebAudio 播，才能放大音量、取得音量讓圖示跳動 */
+let greetSrc=null,greetAn=null,greetBuf=null;
+async function playGreeting(g){
+  const a=ac();
+  try{greetBuf=greetBuf||await a.decodeAudioData(g.data.slice(0))}catch(e){greetBuf=null}
+  if(!greetBuf){const el=$('#greetAudio');el.src=URL.createObjectURL(new Blob([g.data],{type:g.type}));
+    return new Promise(res=>{el.onended=res;el.onerror=res;el.play().catch(res);setTimeout(res,90000)})}
+  const src=a.createBufferSource();src.buffer=greetBuf;greetAn=a.createAnalyser();greetAn.fftSize=512;
+  src.connect(greetAn);greetAn.connect(out());greetSrc=src;
+  return new Promise(res=>{src.onended=()=>{greetSrc=null;greetAn=null;res()};src.start();setTimeout(res,greetBuf.duration*1000+800)});
+}
+function stopGreeting(){try{greetSrc&&greetSrc.stop()}catch(e){}greetSrc=null;greetAn=null;$('#greetAudio').pause();try{speechSynthesis.cancel()}catch(e){}}
 
 /* ---------- 鏡頭、麥克風 ---------- */
 let stream=null,analyser=null,lvBuf=null;
@@ -634,12 +713,16 @@ async function keepAwake(){try{if('wakeLock' in navigator)wakeLock=await navigat
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake()});
 
 /* ---------- 雜訊與電表 ---------- */
+const bars=[];(function(){const g=$('#ic-bars');for(let i=0;i<5;i++){const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+  r.setAttribute('x',10+i*17);r.setAttribute('width',12);r.setAttribute('rx',6);r.setAttribute('y',45);r.setAttribute('height',10);g.appendChild(r);bars.push(r)}})();
 const nc=$('#noise'),nx=nc.getContext('2d'),nimg=nx.createImageData(160,120);let noiseOn=false,fr=0;
-(function loop(){
+requestAnimationFrame(function loop(){
   if(noiseOn&&(fr++&1)){const d=nimg.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*235|0;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}nx.putImageData(nimg,0,0)}
   const l=level();document.querySelectorAll('.meter').forEach(m=>{if(!m.offsetParent)return;const n=Math.round(l*m.children.length);
     [...m.children].forEach((b,i)=>b.classList.toggle('on',i<n))});
-  requestAnimationFrame(loop)})();
+  if(state==='recording'){bars.forEach((r,i)=>{const h=10+Math.min(62,l*62*(1-Math.abs(i-2)*.18)+Math.random()*4);r.setAttribute('height',h);r.setAttribute('y',50-h/2)})}
+  if(greetAn){const d=new Uint8Array(greetAn.fftSize);greetAn.getByteTimeDomainData(d);let m=0;for(const v of d){const x=Math.abs(v-128);if(x>m)m=x}$('#gIcon').style.setProperty('--lv',Math.min(1,m/60).toFixed(2))}
+  requestAnimationFrame(loop)});
 
 /* ---------- 錄放影機、電視 ---------- */
 const vfd=t=>$('#vfd').textContent=t;
@@ -650,40 +733,47 @@ function spin(on,fast){['#tape','#mini'].forEach(s=>{$(s).classList.toggle('spin
 async function tvOn(){
   $('#tv').classList.add('show');document.body.classList.add('tvon');
   await wait(380);
-  screenL('static');const s=$('#sin');s.classList.remove('off','on');void s.offsetWidth;s.classList.add('on');hiss(.7);
+  screenL('static');const s=$('#sin');s.classList.remove('off','on');void s.offsetWidth;s.classList.add('on');
   await wait(800);
 }
 async function tvOff(){
-  const s=$('#sin');s.classList.remove('on');void s.offsetWidth;s.classList.add('off');tone(9000,.25,.03);
+  const s=$('#sin');s.classList.remove('on');void s.offsetWidth;s.classList.add('off');
   await wait(520);
   $('#tv').classList.remove('show');document.body.classList.remove('tvon');
   await wait(300);screenL('off');s.classList.remove('off');
 }
-function eject(){document.body.classList.remove('inserted');clunk(.45);vfd('EJECT');led('off');spin(false)}
+function eject(){document.body.classList.remove('inserted');vfd('EJECT');led('off');spin(false)}
 function vhsDate(){const d=new Date();return ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][d.getMonth()]+'.'+d.getDate()+' '+d.getFullYear()}
 
-/* ---------- 畫面狀態 ---------- */
+/* ---------- 畫面狀態與引導 ---------- */
 const UI={
-  boot:     {lab:'SIDE',ttl:'等待你的祝福',hint:'拿起話筒，按下 REC',track:2},
-  idle:     {lab:'SIDE',ttl:'等待你的祝福',hint:'拿起話筒，按下 REC',track:2},
-  loading:  {lab:'LOADING',ttl:'放入錄影帶…',hint:'錄影帶放入中…',track:2},
-  greeting: {lab:'NOW PLAYING',ttl:'新人想對你說…',hint:'請聽話筒裡的聲音',track:3,stop:'取消'},
-  countdown:{lab:'READY',ttl:'準備錄影',hint:'聽到「嗶」就開始說',track:3,stop:'取消'},
-  recording:{lab:'● NOW RECORDING',ttl:'錄下你的祝福',hint:'說完了，按 STOP',track:4},
-  ejecting: {lab:'EJECT',ttl:'收錄中…',hint:'收錄中，請稍等',track:4},
-  thanks:   {lab:'END OF SIDE',ttl:'謝謝你的祝福',hint:'',track:0}
+  boot:     {lab:'SIDE',ttl:'等待你的祝福',i:'pickup',step:'STEP 1 → 2',title:'拿起話筒，按 REC',sub:'先把話筒放到耳邊，再按下面紅色的 REC',finger:'rec'},
+  idle:     {lab:'SIDE',ttl:'等待你的祝福',i:'pickup',step:'STEP 1 → 2',title:'拿起話筒，按 REC',sub:'先把話筒放到耳邊，再按下面紅色的 REC',finger:'rec'},
+  dialing:  {lab:'CALLING',ttl:'撥號中…',i:'ring',step:'CALLING',title:'撥號中…',sub:'話筒貼緊耳朵，馬上接通',stop:'取消'},
+  greeting: {lab:'NOW PLAYING',ttl:'新人想對你說…',i:'listen',step:'STEP 3',title:'🔊 請聽話筒',sub:'新人有話想對你說，聽完會自動開始錄',stop:'取消'},
+  countdown:{lab:'READY',ttl:'準備錄影',i:'count',step:'READY',title:'嗶聲後開始說話',sub:'看著電視裡的自己，對著話筒說',stop:'取消'},
+  recording:{lab:'● NOW RECORDING',ttl:'錄下你的祝福',i:'mic',step:'STEP 4 · REC',title:'錄影中，請對話筒說話',sub:'說完了，按下面的 STOP'},
+  ejecting: {lab:'EJECT',ttl:'收錄中…',i:'hangup',step:'SAVING',title:'收錄中…',sub:'請稍等一下下'},
+  thanks:   {lab:'END OF SIDE',ttl:'謝謝你的祝福',i:'hangup',step:'THANK YOU',title:'請把話筒掛回去',sub:'謝謝你的祝福 ♥'}
 };
-let state='boot';
+let state='boot',fingerT=0;
+function guide(title,sub,step){if(title!=null)$('#gTitle').textContent=title;if(sub!=null)$('#gSub').textContent=sub;if(step!=null)$('#gStep').textContent=step}
+function finger(where){const f=$('#finger');f.className='finger'+(where?' on':'');f.dataset.at=where||'';placeFinger()}
+function placeFinger(){const f=$('#finger'),w=f.dataset.at;if(!w)return;const k=w==='rec'?$('#recBtn'):$('#stopBtn');f.style.left=(k.offsetLeft+k.offsetWidth/2)+'px'}
+addEventListener('resize',placeFinger);
 function setState(s){
   state=s;document.body.dataset.state=s;const u=UI[s],side=S.side||'C';
   $('#dLab').textContent=(u.lab==='SIDE'||u.lab==='END OF SIDE')?u.lab+' '+side:u.lab;
-  $('#dTtl').textContent=u.ttl;$('#hint').textContent=u.hint;$('#stopSub').textContent=u.stop||'錄完了';
-  document.querySelectorAll('.tracks div').forEach(d=>d.classList.toggle('on',+d.dataset.t===u.track));
-  const busy=['loading','greeting','countdown','recording','ejecting'].includes(s);
-  $('#recBtn').classList.toggle('latched',busy);$('#recBtn').classList.toggle('lit',s==='idle');
+  $('#dTtl').textContent=u.ttl;$('#stopSub').textContent=u.stop||'錄完了';
+  guide(u.title,u.sub,u.step);
+  const ic=$('#gIcon');ic.dataset.i=u.i;ic.classList.remove('fake');ic.style.setProperty('--lv',0);
+  clearTimeout(fingerT);finger(u.finger);
+  const busyS=['dialing','greeting','countdown','recording','ejecting'].includes(s);
+  $('#recBtn').classList.toggle('latched',busyS);$('#recBtn').classList.toggle('lit',s==='idle');
   $('#recBtn').disabled=s!=='idle';
-  $('#stopBtn').disabled=!['greeting','countdown','recording'].includes(s);
+  $('#stopBtn').disabled=!['dialing','greeting','countdown','recording'].includes(s);
   $('#stopBtn').classList.toggle('lit',s==='recording');
+  if(s==='recording')fingerT=setTimeout(()=>{if(state==='recording')finger('stop')},3000);
   if(s==='idle'){showCount();setTape(.25);$('#dBar').style.width='0';vfd('- - : - -');led('off');spin(false)}
 }
 setTape(.25);setState('boot');
@@ -692,51 +782,52 @@ setTape(.25);setState('boot');
 let token=0,pendingRes=null;
 function waitCancellable(p){return new Promise(res=>{pendingRes=res;p.then(res)})}
 
-$('#recBtn').addEventListener('click',()=>{if(state==='idle')startCall()});
+$('#recBtn').addEventListener('click',()=>{if(state==='idle'){click();startCall()}});
 $('#stopBtn').addEventListener('click',()=>{
-  if(state==='recording'){if(performance.now()-recStart<2500)return;clunk();hangUp()}
-  else if(state==='greeting'||state==='countdown'){clunk();cancelCall()}
+  if(state==='recording'){if(performance.now()-recStart<2500)return;click();hangUp()}
+  else if(['dialing','greeting','countdown'].includes(state)){click();cancelCall()}
 });
 
 async function startCall(){
   const my=++token;
-  clunk();setState('loading');
+  setState('dialing');
   const sp=ensureStream();
   document.body.classList.add('inserted');vfd('LOAD');
-  await wait(850);if(my!==token)return;
-  clunk(.7);led('play');spin(true,false);
-  try{await sp}catch(e){$('#hint').textContent='鏡頭或麥克風無法啟用';eject();await wait(1500);setState('idle');return}
-  setState('greeting');vfd('PLAY ▶');
-  await tvOn();if(my!==token)return;
-  screenL('bars');
-  const g=await DB.get('greeting').catch(()=>null);
-  if(g&&g.data){
-    const a=$('#greetAudio');a.src=URL.createObjectURL(new Blob([g.data],{type:g.type}));
-    await waitCancellable(new Promise(res=>{a.onended=res;a.onerror=res;a.play().catch(res);setTimeout(res,90000)}));
-    a.pause();URL.revokeObjectURL(a.src);
-  }else{
-    await waitCancellable(wait(Math.min(8000,2500+S.greet.length*80)));
+  const tvP=wait(850).then(()=>{led('play');spin(true,false);vfd('DIAL');return tvOn()});
+  if(S.dial){
+    dialTone(1.0);await waitCancellable(wait(1100));if(my!==token)return;
+    const d=dtmf('0328');await waitCancellable(wait(d*1000+350));if(my!==token)return;
+    for(let r=0;r<2;r++){ringback();vfd('RING');await waitCancellable(wait(r?1400:2000));if(my!==token)return}
   }
+  try{await sp}catch(e){guide('鏡頭或麥克風無法啟用','請找工作人員');await tvP;await tvOff();eject();await wait(2000);setState('idle');return}
+  await tvP;if(my!==token)return;
+  if(S.dial){pickupClick();await wait(250)}
+  setState('greeting');vfd('PLAY ▶');screenL('bars');
+  const g=await DB.get('greeting').catch(()=>null);
+  if(g&&g.data){await waitCancellable(playGreeting(g))}
+  else if(S.tts&&'speechSynthesis' in window){$('#gIcon').classList.add('fake');await waitCancellable(speak(S.greet))}
+  else{$('#gIcon').classList.add('fake');await waitCancellable(wait(Math.min(8000,2500+S.greet.length*80)))}
   if(my!==token)return;
-  setState('countdown');screenL('count');hiss(.3);
+  setState('countdown');screenL('count');
   for(let n=3;n>=1;n--){const c=$('#cnt');c.textContent=n;c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');
-    tone(660,.12,.18);vfd('- '+n+' -');await waitCancellable(wait(1000));if(my!==token)return}
-  tone(1000,.6,.3);await wait(650);
+    $('#ic-num').textContent=n;tone(660,.1,.16);vfd('- '+n+' -');await waitCancellable(wait(1000));if(my!==token)return}
+  beep();$('#ic-num').textContent='嗶';await wait(750);
   if(my!==token)return;
   screenL('cam');const s=$('#sin');s.classList.remove('glitch');void s.offsetWidth;s.classList.add('glitch');
   startRecording();
+  document.body.classList.add('go');guide('開始說話！',null);setTimeout(()=>{document.body.classList.remove('go');if(state==='recording'&&!document.body.classList.contains('ending'))guide(UI.recording.title)},1600);
 }
 async function cancelCall(){
-  token++;$('#greetAudio').pause();if(pendingRes)pendingRes();
-  setState('ejecting');$('#hint').textContent='已取消';
-  await tvOff();eject();await wait(900);setState('idle');
+  token++;stopGreeting();if(pendingRes)pendingRes();
+  setState('ejecting');guide('已取消','可以重新按 REC 再來一次','CANCEL');
+  busy(2);await tvOff();eject();await wait(900);setState('idle');
 }
 
 let rec=null,chunks=[],recStart=0,recTimer=0,recDur=0,recMime='';
 function startRecording(){
   chunks=[];recMime=pickMime('video');
   const opt={videoBitsPerSecond:2500000,audioBitsPerSecond:128000};if(recMime)opt.mimeType=recMime;
-  try{rec=new MediaRecorder(stream,opt)}catch(e){try{rec=new MediaRecorder(stream)}catch(e2){$('#hint').textContent='這台裝置不支援錄影';cancelCall();return}}
+  try{rec=new MediaRecorder(stream,opt)}catch(e){try{rec=new MediaRecorder(stream)}catch(e2){guide('這台裝置不支援錄影','請找工作人員');cancelCall();return}}
   rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   rec.start(1000);recStart=performance.now();
   setState('recording');led('rec');spin(true,true);
@@ -749,19 +840,20 @@ function updateRec(){
   $('#counter').textContent=String(sec).padStart(4,'0');
   vfd('REC '+fmt(el));
   $('#dBar').style.width=(p*100)+'%';setTape(.1+p*.85);
-  const left=Math.ceil(max-el);
-  if(left<=10){document.body.classList.add('ending');$('#hint').textContent='還剩 '+Math.max(0,left)+' 秒，準備說再見';$('#oWarn').textContent='還剩 '+Math.max(0,left)+' 秒'}
-  else{document.body.classList.remove('ending');$('#hint').textContent='說完了，按 STOP'}
+  const left=Math.max(0,Math.ceil(max-el));
+  if(left<=10){document.body.classList.add('ending');guide('還剩 '+left+' 秒！','準備說再見，說完按 STOP','TIME');$('#oWarn').textContent='還剩 '+left+' 秒';finger('stop')}
+  else document.body.classList.remove('ending');
   if(el>=max)hangUp();
 }
 async function hangUp(){
   if(state!=='recording')return;
-  clearInterval(recTimer);document.body.classList.remove('ending');
+  clearInterval(recTimer);clearTimeout(fingerT);document.body.classList.remove('ending');
   recDur=(performance.now()-recStart)/1000;
   setState('ejecting');
   const saved=new Promise(res=>{rec.onstop=()=>saveRec().then(res);try{rec.stop()}catch(e){saveRec().then(res)}});
+  busy(4);
   await tvOff();eject();
-  const r=await saved;await wait(600);
+  const r=await saved;await wait(400);
   showTicket(r);
 }
 async function saveRec(){
@@ -777,11 +869,10 @@ function showTicket(r){
   $('#tkDate').textContent=d.getFullYear()+'.'+p(d.getMonth()+1)+'.'+p(d.getDate());
   $('#tkTime').textContent=p(d.getHours())+':'+p(d.getMinutes());
   $('#stDate').textContent=d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate();
-  $('#tkNote').textContent=r.ok?'請把話筒掛回去 ☎':'這段好像沒錄到，請再按一次 REC';
+  $('#tkNote').textContent=r.ok?'你的祝福已存好 ✓':'這段好像沒錄到，請再按一次 REC';
   setState('thanks');
-  tone(425,.32,.16);tone(425,.32,.16,'sine',.55);
-  if(r.ok)setTimeout(()=>clunk(.35),1150);
-  setTimeout(()=>{if(state==='thanks')setState('idle')},r.ok?7000:4000);
+  if(!r.ok)guide('這段沒有錄到','請把話筒掛回去，再按一次 REC','OOPS');
+  setTimeout(()=>{if(state==='thanks')setState('idle')},r.ok?7000:5000);
 }
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;
   ({closeAdmin,closePlayer:()=>{$('#pv').pause();$('#player').hidden=true}})[a.dataset.act]?.()});
@@ -789,7 +880,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(
 /* ---------- 開機 ---------- */
 if(!window.isSecureContext)$('#bootMsg').textContent='⚠️ 目前不是 HTTPS 網址，iPad 會拒絕開鏡頭。請放到 GitHub Pages 等 https 網址。';
 $('#bootBtn').addEventListener('click',async()=>{
-  ac();clunk();
+  ac();out();click();
+  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}
   await dbReady;
   try{await ensureStream()}catch(e){$('#bootMsg').textContent='無法啟用鏡頭／麥克風：'+(e.name||e)+'。請到 設定 › Safari › 相機、麥克風 允許。';return}
   keepAwake();
@@ -819,7 +911,8 @@ async function openAdmin(){
   await dbReady;
   for(const id in F)$('#'+id).value=S[F[id]];
   $('#fMirror').checked=!!S.mirror;
-  $('#admin').hidden=false;
+  $('#fVol').value=S.vol;$('#volTxt').textContent=Math.round(S.vol*100)+'%';$('#fTts').checked=!!S.tts;$('#fDial').checked=!!S.dial;
+  $('#admin').hidden=false;persistInfo();
   refreshGreet();refreshClips();
   const env=[];env.push(window.isSecureContext?'HTTPS ✓':'⚠️ 非 HTTPS');env.push('錄影格式：'+(pickMime('video')||'系統預設'));
   try{if(navigator.storage&&navigator.storage.persisted)env.push(await navigator.storage.persisted()?'儲存空間已鎖定 ✓':'儲存空間未鎖定（建議加入主畫面使用）')}catch(e){}
@@ -829,10 +922,21 @@ async function openAdmin(){
 function closeAdmin(){if(gRec)gRec.stop();$('#greetAudio').pause();$('#admin').hidden=true;if(state==='idle')setState('idle')}
 for(const id in F)$('#'+id).addEventListener('input',e=>{let v=e.target.value;if(id==='fPin'){v=v.replace(/\D/g,'')||'0000'}S[F[id]]=v;saveS()});
 $('#fMirror').addEventListener('change',e=>{S.mirror=e.target.checked;saveS()});
+$('#fVol').addEventListener('input',e=>{S.vol=+e.target.value;$('#volTxt').textContent=Math.round(S.vol*100)+'%';saveS();out()});
+$('#fTts').addEventListener('change',e=>{S.tts=e.target.checked;saveS()});
+$('#fDial').addEventListener('change',e=>{S.dial=e.target.checked;saveS()});
+$('#tDial').addEventListener('click',()=>{dialTone(1);setTimeout(()=>dtmf('0328'),1100);setTimeout(ringback,2200);setTimeout(pickupClick,3600)});
+$('#tBusy').addEventListener('click',()=>busy(4));
+$('#tSpeak').addEventListener('click',()=>speak(S.greet));
+async function persistInfo(){let ok=false;try{ok=navigator.storage&&navigator.storage.persisted&&await navigator.storage.persisted()}catch(e){}
+  const el=$('#persistInfo');
+  el.innerHTML=ok?'✅ <b>儲存保護：已啟用</b>　系統不會自動清掉這些影片'
+    :'⚠️ <b>儲存保護：未啟用</b>　請在 Safari 按「分享 → 加入主畫面」，之後都從主畫面的圖示開啟';
+  el.style.color=ok?'#2e6b3a':'#a32f33'}
 
 async function refreshGreet(){const g=await DB.get('greeting').catch(()=>null);
   $('#gStatus').textContent=g?'已設定開場語音 ✓（'+mb(g.data.byteLength)+'）。賓客按 REC 後，電視出現彩色測試條，同時從話筒播放這段。'
-    :'尚未設定：電視只會顯示開場白文字，幾秒後直接倒數、「嗶」開始錄影。'}
+    :'尚未設定：會用語音朗讀開場白（可在 SOUND 關閉），同時電視顯示文字。建議用自己的聲音錄一段，現場效果最好。'}
 let gRec=null;
 $('#gRec').addEventListener('click',async()=>{
   if(gRec){gRec.stop();return}
@@ -841,15 +945,15 @@ $('#gRec').addEventListener('click',async()=>{
   const r=new MediaRecorder(new MediaStream(stream.getAudioTracks()),m?{mimeType:m}:undefined);
   r.ondataavailable=e=>e.data.size&&ch.push(e.data);
   r.onstop=async()=>{gRec=null;$('#gRec').textContent='🎙 錄製';const b=new Blob(ch,{type:r.mimeType||m||'audio/mp4'});
-    if(b.size>500)await DB.set('greeting',{type:b.type,data:await b.arrayBuffer()});refreshGreet()};
+    if(b.size>500)await DB.set('greeting',{type:b.type,data:await b.arrayBuffer()});greetBuf=null;refreshGreet()};
   r.start();gRec=r;$('#gRec').textContent='⏹ 停止錄音（錄音中…）';
 });
 $('#gUp').addEventListener('click',()=>$('#gFile').click());
 $('#gFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
-  await DB.set('greeting',{type:f.type||'audio/mpeg',data:await f.arrayBuffer()});e.target.value='';refreshGreet()});
+  await DB.set('greeting',{type:f.type||'audio/mpeg',data:await f.arrayBuffer()});greetBuf=null;e.target.value='';refreshGreet()});
 $('#gPlay').addEventListener('click',async()=>{const g=await DB.get('greeting');if(!g){alert('還沒有開場語音');return}
   const a=$('#greetAudio');a.src=URL.createObjectURL(new Blob([g.data],{type:g.type}));a.play().catch(()=>{})});
-$('#gDel').addEventListener('click',async()=>{if(!confirm('刪除開場語音？'))return;await DB.del('greeting');refreshGreet()});
+$('#gDel').addEventListener('click',async()=>{if(!confirm('刪除開場語音？'))return;await DB.del('greeting');greetBuf=null;refreshGreet()});
 $('#tBeep').addEventListener('click',()=>tone(1000,.6,.3));
 
 function clipName(c){const d=new Date(c.created),p=n=>String(n).padStart(2,'0');
