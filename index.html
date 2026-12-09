@@ -31,7 +31,7 @@ body{
   -webkit-user-select:none;user-select:none;touch-action:manipulation;
 }
 button{font-family:inherit;cursor:pointer}
-#app{height:100dvh;display:grid;grid-template-rows:1fr auto;grid-template-columns:minmax(0,1fr);gap:10px;
+#app{transition:transform 3s ease-in-out;height:100dvh;display:grid;grid-template-rows:1fr auto;grid-template-columns:minmax(0,1fr);gap:10px;
   padding:max(12px,env(safe-area-inset-top)) clamp(10px,2.4vw,22px) max(10px,env(safe-area-inset-bottom))}
 
 /* ---------- 紙卡 ---------- */
@@ -574,6 +574,14 @@ body[data-state=recording] .deck .meter{display:flex}
       <p class="note" id="envInfo"></p>
     </section>
     <section>
+      <h3>CAMERA・鏡頭與發熱</h3>
+      <p id="camInfo" style="font-size:17px;margin:4px 0;line-height:1.6"></p>
+      <label class="chk"><input type="checkbox" id="fAutoOff">待機時自動關閉鏡頭（按 REC 時自動重開，減少發熱）</label>
+      <label>待機多久後關閉
+        <select id="fOffMin"><option value="1">1 分鐘</option><option value="2">2 分鐘</option><option value="5">5 分鐘</option></select></label>
+      <p class="note">只有相機和麥克風權限都是「允許」時才會關閉，否則維持常開。設定方式：Safari 網址列左邊的「大小」按鈕 › 網站設定 › 相機、麥克風 › 允許。演練時請等鏡頭自動關閉後按 REC，確認不會跳出詢問。</p>
+    </section>
+    <section>
       <h3>STORAGE・本機儲存</h3>
       <p id="persistInfo" style="font-size:17px;margin:4px 0"></p>
       <p class="note">每段留言在按下 STOP 後就寫進 iPad 本機資料庫，關掉網頁、重開機、沒電關機都不會消失。只有「清除 Safari 網站資料」或刪掉主畫面上的這個 App 會清掉，婚禮前後都不要做。</p>
@@ -603,7 +611,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 /* ---------- 設定 ---------- */
 const SKEY='vgb-vhs';
 const DEF={eyebrow:'A WEDDING MIXTAPE · SIDE C',date:'2027.03.28',names:'李昆蔚 × 甘育甄',l1:'把你的祝福',l2:'錄進我們的錄影帶',side:'C',
-  greet:'嗨！謝謝你來參加我們的婚禮 ♥\n聽到「嗶」一聲之後，\n看著鏡頭、對著話筒說話吧！',max:60,pin:'0000',mirror:true,vol:1.6,tts:true,dial:true};
+  greet:'嗨！謝謝你來參加我們的婚禮 ♥\n聽到「嗶」一聲之後，\n看著鏡頭、對著話筒說話吧！',max:60,pin:'0000',mirror:true,vol:1.6,tts:true,dial:true,autoOff:true,offMin:2};
 let S={...DEF};
 try{S={...DEF,...JSON.parse(localStorage.getItem(SKEY)||'{}')}}catch(e){}
 function saveS(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}applyS()}
@@ -718,7 +726,33 @@ async function ensureStream(force){
   }
   return openStream();
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(state==='idle'||state==='boot'))ensureStream().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(state==='idle'||state==='boot')&&!camAsleep)ensureStream().catch(()=>{})});
+
+/* ---------- 待機自動關鏡頭（只在相機、麥克風都已「允許」時才啟用） ---------- */
+let camAsleep=false,forceCamOn=false,sleepT=0;
+async function permState(){
+  try{
+    const q=n=>navigator.permissions.query({name:n}).then(r=>r.state);
+    const [c,m]=await Promise.all([q('camera'),q('microphone')]);
+    return (c==='granted'&&m==='granted')?'granted':(c==='denied'||m==='denied')?'denied':'prompt';
+  }catch(e){return 'unknown'}
+}
+function scheduleSleep(){
+  clearTimeout(sleepT);
+  if(!S.autoOff||forceCamOn)return;
+  sleepT=setTimeout(async()=>{
+    if(state!=='idle'||!S.autoOff||forceCamOn)return;
+    if(await permState()!=='granted')return;            // 權限不是「允許」就維持常開，避免重開時跳詢問
+    if(stream)stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});
+    stream=null;analyser=null;camAsleep=true;$('#cam').srcObject=null;
+  },(+S.offMin||2)*60000);
+}
+async function wakeCam(){                                // 3.5 秒內要開好，否則改為整場常開
+  const p=ensureStream();
+  const r=await Promise.race([p.then(()=>'ok',()=>'fail'),wait(3500).then(()=>'slow')]);
+  if(r==='ok'){camAsleep=false;return stream}
+  forceCamOn=true;camAsleep=false;p.catch(()=>{});throw new Error('cam '+r);
+}
 function level(){if(!analyser)return 0;analyser.getByteTimeDomainData(lvBuf);let m=0;for(const v of lvBuf){const d=Math.abs(v-128);if(d>m)m=d}return Math.min(1,m/70)}
 function pickMime(kind){const L=kind==='audio'?['audio/mp4','audio/webm;codecs=opus','audio/webm']
   :['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
@@ -789,6 +823,7 @@ function setState(s){
   $('#stopBtn').disabled=!['dialing','greeting','countdown','recording'].includes(s);
   $('#stopBtn').classList.remove('lit');
   if(s==='recording'){const d=Math.min(15,(+S.max)*.4)*1000;fingerT=setTimeout(()=>{if(state==='recording'&&!document.body.classList.contains('ending')){finger('stop');$('#stopBtn').classList.add('lit');guide('說完了嗎？','說完了，再按下面的 STOP')}},d)}
+  if(s==='idle')scheduleSleep();else clearTimeout(sleepT);
   if(s==='idle'){showCount();refreshShelf();setTape(.25);$('#dBar').style.width='0';vfd('- - : - -');led('off');spin(false)}
 }
 setTape(.25);setState('boot');
@@ -806,7 +841,7 @@ $('#stopBtn').addEventListener('click',()=>{
 async function startCall(){
   const my=++token;
   setState('dialing');
-  const sp=ensureStream();
+  const sp=wakeCam();
   document.body.classList.add('inserted');vfd('LOAD');
   const tvP=wait(850).then(()=>{led('play');spin(true,false);vfd('DIAL');return tvOn()});
   if(S.dial){
@@ -814,7 +849,7 @@ async function startCall(){
     const d=dtmf('0328');await waitCancellable(wait(d*1000+350));if(my!==token)return;
     for(let r=0;r<2;r++){ringback();vfd('RING');await waitCancellable(wait(r?1400:2000));if(my!==token)return}
   }
-  try{await sp}catch(e){guide('鏡頭或麥克風無法啟用','請找工作人員');await tvP;await tvOff();eject();await wait(2000);setState('idle');return}
+  try{await sp}catch(e){guide('鏡頭沒有開啟','請找工作人員協助（之後會改為鏡頭常開）','STAFF');await tvP;await tvOff();eject();await wait(2000);setState('idle');return}
   await tvP;if(my!==token)return;
   if(S.dial){pickupClick();await wait(250)}
   setState('greeting');vfd('PLAY ▶');screenL('bars');
@@ -936,6 +971,9 @@ async function showShelf(r){
 document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(!a)return;
   ({closeAdmin,closePlayer:()=>{$('#pv').pause();$('#player').hidden=true}})[a.dataset.act]?.()});
 
+/* ---------- 像素微移：每分鐘整個畫面偷偷移動幾個像素 ---------- */
+setInterval(()=>{const r=()=>Math.round(Math.random()*6-3);$('#app').style.transform='translate('+r()+'px,'+r()+'px)'},60000);
+
 /* ---------- 開機 ---------- */
 if(!window.isSecureContext)$('#bootMsg').textContent='⚠️ 目前不是 HTTPS 網址，iPad 會拒絕開鏡頭。請放到 GitHub Pages 等 https 網址。';
 $('#bootBtn').addEventListener('click',async()=>{
@@ -970,7 +1008,7 @@ async function openAdmin(){
   await dbReady;
   for(const id in F)$('#'+id).value=S[F[id]];
   $('#fMirror').checked=!!S.mirror;
-  $('#fVol').value=S.vol;$('#volTxt').textContent=Math.round(S.vol*100)+'%';$('#fTts').checked=!!S.tts;$('#fDial').checked=!!S.dial;
+  $('#fVol').value=S.vol;$('#volTxt').textContent=Math.round(S.vol*100)+'%';$('#fTts').checked=!!S.tts;$('#fDial').checked=!!S.dial;$('#fAutoOff').checked=!!S.autoOff;$('#fOffMin').value=S.offMin;camInfo();
   $('#admin').hidden=false;persistInfo();
   refreshGreet();refreshClips();
   const env=[];env.push(window.isSecureContext?'HTTPS ✓':'⚠️ 非 HTTPS');env.push('錄影格式：'+(pickMime('video')||'系統預設'));
@@ -984,6 +1022,18 @@ $('#fMirror').addEventListener('change',e=>{S.mirror=e.target.checked;saveS()});
 $('#fVol').addEventListener('input',e=>{S.vol=+e.target.value;$('#volTxt').textContent=Math.round(S.vol*100)+'%';saveS();out()});
 $('#fTts').addEventListener('change',e=>{S.tts=e.target.checked;saveS()});
 $('#fDial').addEventListener('change',e=>{S.dial=e.target.checked;saveS()});
+$('#fAutoOff').addEventListener('change',e=>{S.autoOff=e.target.checked;forceCamOn=false;saveS();camInfo()});
+$('#fOffMin').addEventListener('change',e=>{S.offMin=+e.target.value;saveS()});
+async function camInfo(){
+  const p=await permState();
+  const perm={granted:'✅ 允許',prompt:'⚠️ 詢問（請改成「允許」）',denied:'⛔ 拒絕（請改成「允許」）',unknown:'❔ 無法確認（將維持常開）'}[p];
+  let mode;
+  if(!S.autoOff)mode='鏡頭常開（自動關閉已停用）';
+  else if(forceCamOn)mode='⚠️ 本場曾重開失敗，已改為鏡頭常開（取消再勾選「自動關閉」可重置）';
+  else if(p!=='granted')mode='鏡頭常開（權限不是「允許」，不會自動關閉）';
+  else mode='待機 '+S.offMin+' 分鐘後自動關閉 ✓';
+  $('#camInfo').innerHTML='相機／麥克風權限：<b>'+perm+'</b><br>目前鏡頭：<b>'+(camAsleep?'休眠中':'開啟')+'</b>　·　'+mode;
+}
 $('#tDial').addEventListener('click',()=>{dialTone(1);setTimeout(()=>dtmf('0328'),1100);setTimeout(ringback,2200);setTimeout(pickupClick,3600)});
 $('#tBusy').addEventListener('click',()=>busy(4));
 $('#tSpeak').addEventListener('click',()=>speak(S.greet));
